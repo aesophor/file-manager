@@ -15,6 +15,7 @@ import 'drag_drop_action_dialog.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import '../../services/remote/on_phone_files.dart';
 import '../../services/app_manager_service.dart';
+import '../../services/jar_icon_service.dart';
 import '../../core/utils.dart';
 import 'fast_scrollbar.dart';
 import 'file_grid_item.dart';
@@ -926,7 +927,7 @@ class _CompactMediaThumbnailState extends State<_CompactMediaThumbnail> {
       _loadVideoThumb();
     } else if (FileUtils.isAudio(widget.file.path)) {
       _loadAudioThumb();
-    } else if (lowerPath.endsWith('.apk') || lowerPath.endsWith('.xapk') || lowerPath.endsWith('.apks') || lowerPath.endsWith('.apkm')) {
+    } else if (lowerPath.endsWith('.apk') || lowerPath.endsWith('.xapk') || lowerPath.endsWith('.apks') || lowerPath.endsWith('.apkm') || JarIconService.isJar(lowerPath)) {
       _loadApkIcon();
     }
   }
@@ -943,9 +944,11 @@ class _CompactMediaThumbnailState extends State<_CompactMediaThumbnail> {
       return;
     }
     try {
-      final iconBytes = await AppManagerService.getApkIcon(path);
+      // A J2ME game's icon (while J2ME Manager is installed) shows like an APK's
+      final iconBytes = JarIconService.isJar(path) ? await JarIconService.icon(path) : await AppManagerService.getApkIcon(path);
       _apkIconCache[path] = iconBytes;
-      if (mounted && iconBytes != null) {
+      // (The tile may show another file by now: a late icon is not its)
+      if (mounted && iconBytes != null && widget.file.path == path) {
         setState(() {
           _apkIcon = iconBytes;
         });
@@ -1021,7 +1024,7 @@ class _CompactMediaThumbnailState extends State<_CompactMediaThumbnail> {
     final isImg = FileUtils.isImage(widget.file.path);
     final isVid = FileUtils.isVideo(widget.file.path);
     final isAud = FileUtils.isAudio(widget.file.path);
-    final isApk = widget.file.path.toLowerCase().endsWith('.apk') || widget.file.path.toLowerCase().endsWith('.xapk') || widget.file.path.toLowerCase().endsWith('.apks') || widget.file.path.toLowerCase().endsWith('.apkm');
+    final isApk = widget.file.path.toLowerCase().endsWith('.apk') || widget.file.path.toLowerCase().endsWith('.xapk') || widget.file.path.toLowerCase().endsWith('.apks') || widget.file.path.toLowerCase().endsWith('.apkm') || JarIconService.isJar(widget.file.path);
 
     if (widget.isSelected) {
       return Icon(Icons.check_circle, color: Theme.of(context).colorScheme.onPrimary, size: 18);
