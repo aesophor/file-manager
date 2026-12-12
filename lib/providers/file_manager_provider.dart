@@ -3661,6 +3661,9 @@ class FileManagerProvider extends ChangeNotifier {
     } else if (ApkInstallerService.isApk(path)) {
       await ApkInstallerService.installApk(context, path);
     } else {
+      // A J2ME game: J2ME Manager's install / update popup, like an APK
+      if (ext == '.jar' && await OpenWithService.installJar(path)) return;
+      if (!context.mounted) return;
       // Unrecognized file type (e.g. .jar): let the user pick an app instead of
       // showing binary data in the text editor
       await OpenWithService.open(context, path);
@@ -3702,9 +3705,12 @@ class FileManagerProvider extends ChangeNotifier {
       if (!forceOpenWith) {
         final action = hasNativeViewer(path) ? PreferencesService.getDefaultOpenAction(p.extension(path).toLowerCase()) : null;
         // (A type with no built-in viewer always ends in the chooser; one
-        // without an extension is told by its content, after the download)
+        // without an extension is told by its content, after the download.
+        // A .jar goes to J2ME Manager's install popup when it is installed)
+        final jarInstall = p.extension(path).toLowerCase() == '.jar' && await OpenWithService.j2meManagerPackage() != null;
+        if (!context.mounted) return;
         final chooser = shouldOpenExternally(path) ||
-            (p.extension(path).isNotEmpty && !hasNativeViewer(path)) ||
+            (p.extension(path).isNotEmpty && !hasNativeViewer(path) && !jarInstall) ||
             (action != 'native' &&
                 action != 'external' &&
                 showOpenWithPopup &&

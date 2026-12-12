@@ -214,6 +214,28 @@ class OpenWithService {
     }
   }
 
+  static const _j2mePackages = ['ru.playsoftware.j2meloader', 'ru.playsoftware.j2meloader.debug'];
+  static const _j2meInstaller = 'ru.woesss.j2me.installer.InstallActivity';
+
+  /// J2ME Manager's package, if it is installed with its install popup.
+  static Future<String?> j2meManagerPackage() async {
+    for (final pkg in _j2mePackages) {
+      try {
+        if (await _channel.invokeMethod<bool>('hasActivity', {'packageName': pkg, 'activityName': _j2meInstaller}) == true) {
+          return pkg;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// A J2ME game (.jar): J2ME Manager's popup over File Manager asks to install
+  /// it, or to update it if installed, like an APK. False: no J2ME Manager.
+  static Future<bool> installJar(String path) async {
+    final pkg = await j2meManagerPackage();
+    return pkg != null && await _launch(path, pkg, _j2meInstaller);
+  }
+
   /// Whether a remembered app's activity is still there (checked before a
   /// network file is downloaded for it).
   static Future<bool> _installed(String packageName, String activityName) async {
