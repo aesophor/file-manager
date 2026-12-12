@@ -214,7 +214,8 @@ class OpenWithService {
     }
   }
 
-  static const _j2mePackages = ['ru.playsoftware.j2meloader', 'ru.playsoftware.j2meloader.debug'];
+  // J2ME (renamed from J2ME Manager), then the older builds' names
+  static const _j2mePackages = ['dev.aesophor.j2me', 'ru.playsoftware.j2meloader', 'ru.playsoftware.j2meloader.debug'];
   static const _j2meInstaller = 'ru.woesss.j2me.installer.InstallActivity';
 
   /// J2ME Manager's package, if it is installed with its install popup.
