@@ -834,7 +834,7 @@ class GoogleDriveClient implements RemoteClient {
         'parents': [parent.id],
       };
     }
-    final boundary = 'nfile_${DateTime.now().microsecondsSinceEpoch}_${_random.nextInt(1 << 30)}';
+    final boundary = 'filemanager_${DateTime.now().microsecondsSinceEpoch}_${_random.nextInt(1 << 30)}';
     final head = utf8.encode('--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${jsonEncode(meta)}'
         '\r\n--$boundary\r\nContent-Type: application/octet-stream\r\n\r\n');
     final tail = utf8.encode('\r\n--$boundary--\r\n');

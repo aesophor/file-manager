@@ -24,21 +24,21 @@ class BreadcrumbSegment {
 /// chips under the search bar when the address bar is hidden).
 const searchFilters = ['All', 'Folders', 'Images', 'Videos', 'Audio', 'Docs'];
 
-class NFileAddressBar extends StatefulWidget {
-  const NFileAddressBar({super.key});
+class FileManagerAddressBar extends StatefulWidget {
+  const FileManagerAddressBar({super.key});
 
   /// Whether the path text field is currently focused (being edited).
   /// Back handlers use this to unfocus it instead of navigating.
   static bool isEditingFocused() {
     final ctx = FocusManager.instance.primaryFocus?.context;
-    return ctx != null && ctx.findAncestorWidgetOfExactType<NFileAddressBar>() != null;
+    return ctx != null && ctx.findAncestorWidgetOfExactType<FileManagerAddressBar>() != null;
   }
 
   @override
-  State<NFileAddressBar> createState() => _NFileAddressBarState();
+  State<FileManagerAddressBar> createState() => _FileManagerAddressBarState();
 }
 
-class _NFileAddressBarState extends State<NFileAddressBar> {
+class _FileManagerAddressBarState extends State<FileManagerAddressBar> {
   final FocusNode _focusNode = FocusNode();
   final TextEditingController _controller = TextEditingController();
   final LayerLink _layerLink = LayerLink();

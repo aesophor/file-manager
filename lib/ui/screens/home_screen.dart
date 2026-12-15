@@ -12,9 +12,9 @@ import '../widgets/collapsible_section.dart';
 import '../widgets/swipable_storage_overview.dart';
 import '../widgets/quick_categories_grid.dart';
 import '../widgets/recent_files_section.dart';
-import '../widgets/nfile_drawer.dart';
+import '../widgets/file_manager_drawer.dart';
 import 'directory_screen.dart';
-import '../widgets/nfile_address_bar.dart';
+import '../widgets/file_manager_address_bar.dart';
 import '../../services/update_service.dart';
 
 
@@ -102,9 +102,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           return;
         }
         // The directory tab's own drawer is open: it closes itself, nothing else
-        if (NFileDrawer.isAnyOpen) return;
+        if (FileManagerDrawer.isAnyOpen) return;
         // Back while editing the address bar only unfocuses it
-        if (NFileAddressBar.isEditingFocused()) {
+        if (FileManagerAddressBar.isEditingFocused()) {
           FocusManager.instance.primaryFocus?.unfocus();
           return;
         }
@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Scaffold(
         key: _scaffoldKey,
         onDrawerChanged: (open) => setState(() => _drawerOpen = open),
-        drawer: NFileDrawer(
+        drawer: FileManagerDrawer(
           toggleTheme: widget.toggleTheme,
           onNavigateTab: _switchTab,
           // This drawer also opens (edge swipe) while browsing a volume in the

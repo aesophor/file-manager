@@ -6,9 +6,9 @@ import 'package:archive/archive_io.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_zstd/just_zstd.dart';
-import 'package:nfile/services/archive_service.dart';
-import 'package:nfile/services/background_archive_service.dart';
-import 'package:nfile/services/native_archive_service.dart';
+import 'package:file_manager/services/archive_service.dart';
+import 'package:file_manager/services/background_archive_service.dart';
+import 'package:file_manager/services/native_archive_service.dart';
 import 'package:path/path.dart' as p;
 
 // Archives are written natively (libarchive, Android only): here the channel is

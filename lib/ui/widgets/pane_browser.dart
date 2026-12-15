@@ -27,7 +27,7 @@ import 'create_archive_dialog.dart';
 import 'batch_rename_dialog.dart';
 import '../../services/open_with_service.dart';
 import '../../services/folder_share_service.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 
 class PaneBrowser extends StatefulWidget {
   final int tabIndex;

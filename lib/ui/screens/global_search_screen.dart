@@ -562,7 +562,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         behavior: HitTestBehavior.translucent,
         child: Column(
         children: [
-          // Filter Chips Row (NFile style)
+          // Filter Chips Row
           Container(
             height: 56,
             padding: const EdgeInsets.symmetric(vertical: 8),

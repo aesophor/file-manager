@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/utils.dart';
 
-class NfileIcon extends StatelessWidget {
+class FileManagerIcon extends StatelessWidget {
   final IconData icon;
   final double? size;
   final Color? color;
   final String? semanticLabel;
 
-  const NfileIcon(
+  const FileManagerIcon(
     this.icon, {
     super.key,
     this.size,

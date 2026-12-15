@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../services/app_manager_service.dart';
 import 'context_menu.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 
 class OpenWithApp {
   final String packageName;
@@ -150,7 +150,7 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
                 // Same menu style as the folder view's file ⋮
                 if (widget.onSaveAs != null || widget.onInfo != null)
                   PopupMenuButton<String>(
-                    icon: const NfileIcon(Icons.more_vert, size: 22),
+                    icon: const FileManagerIcon(Icons.more_vert, size: 22),
                     shape: ContextMenu.shape,
                     position: ContextMenu.position,
                     elevation: ContextMenu.elevation,

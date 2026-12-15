@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/file_manager_provider.dart';
 import '../../services/remote/remote_paths.dart';
 import '../widgets/dialog_header.dart';
-import '../widgets/nfile_icon.dart';
+import '../widgets/file_manager_icon.dart';
 
 /// Settings › Remote File Cache › Unsent Changes: edits to network files that
 /// aren't on the server yet (offline, or the file / its folder is gone there),
@@ -107,7 +107,7 @@ class _UnsentChangesScreenState extends State<UnsentChangesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Unsent Changes'),
-        leading: IconButton(icon: const NfileIcon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: const FileManagerIcon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
       ),
       body: SafeArea(
         child: FutureBuilder<List<UnsentEdit>>(

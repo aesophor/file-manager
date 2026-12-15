@@ -52,7 +52,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => FileManagerProvider()),
         ChangeNotifierProvider(create: (_) => MediaProvider()),
       ],
-      child: const NFileApp(),
+      child: const FileManagerApp(),
     ),
   );
 }
@@ -88,14 +88,14 @@ Future<void> _updateSystemGestureExclusion(bool disableLeftBack, double width, d
   }
 }
 
-class NFileApp extends StatefulWidget {
-  const NFileApp({super.key});
+class FileManagerApp extends StatefulWidget {
+  const FileManagerApp({super.key});
 
   @override
-  State<NFileApp> createState() => _NFileAppState();
+  State<FileManagerApp> createState() => _FileManagerAppState();
 }
 
-class _NFileAppState extends State<NFileApp> {
+class _FileManagerAppState extends State<FileManagerApp> {
   bool? _hasPermission;
   bool _sharingObserverSetup = false;
   bool _isResolvingIntent = false;

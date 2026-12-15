@@ -9,10 +9,10 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nfile/services/remote/ftp_client.dart';
-import 'package:nfile/services/remote/remote_client.dart';
-import 'package:nfile/services/remote/sftp_client.dart';
-import 'package:nfile/services/remote/webdav_client.dart';
+import 'package:file_manager/services/remote/ftp_client.dart';
+import 'package:file_manager/services/remote/remote_client.dart';
+import 'package:file_manager/services/remote/sftp_client.dart';
+import 'package:file_manager/services/remote/webdav_client.dart';
 
 void main() {
   final clients = <String, RemoteClient Function()>{

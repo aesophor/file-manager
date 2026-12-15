@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_avif/flutter_avif.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 import '../../models/file_item_model.dart';
 import '../../core/utils.dart';
 import '../../services/pin_service.dart';
@@ -175,7 +175,7 @@ class FileItem extends StatelessWidget {
                       ),
               if (!context.select<FileManagerProvider, bool>((p) => p.hideActionMenuButtons))
                 PopupMenuButton<String>(
-                  icon: const NfileIcon(Icons.more_vert, size: 22),
+                  icon: const FileManagerIcon(Icons.more_vert, size: 22),
                   shape: ContextMenu.shape,
                   position: ContextMenu.position,
                   elevation: ContextMenu.elevation,

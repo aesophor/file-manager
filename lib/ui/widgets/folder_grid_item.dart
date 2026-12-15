@@ -3,7 +3,7 @@ import '../../models/file_item_model.dart';
 import '../../models/file_filter_type.dart';
 import 'package:provider/provider.dart';
 import '../../providers/file_manager_provider.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 import '../../core/utils.dart';
 import '../../services/pin_service.dart';
 import '../../services/app_manager_service.dart';
@@ -226,7 +226,7 @@ class FolderGridItem extends StatelessWidget {
                     color: theme.colorScheme.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: NfileIcon(Icons.check_circle, size: 16, color: theme.colorScheme.onPrimary),
+                  child: FileManagerIcon(Icons.check_circle, size: 16, color: theme.colorScheme.onPrimary),
                 ),
               )
             else if (PinService.isPinned(folder.path))
@@ -252,7 +252,7 @@ class FolderGridItem extends StatelessWidget {
                   height: 36,
                   child: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  icon: const NfileIcon(Icons.more_vert, size: 20),
+                  icon: const FileManagerIcon(Icons.more_vert, size: 20),
                   shape: ContextMenu.shape,
                   position: ContextMenu.position,
                   elevation: ContextMenu.elevation,

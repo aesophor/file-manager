@@ -12,7 +12,7 @@ import '../screens/network_connection_wizard_screen.dart';
 import '../screens/about_screen.dart';
 import '../../providers/media_provider.dart';
 import 'quick_categories_grid.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 import '../screens/internal_file_picker_screen.dart';
 import '../screens/recycle_bin_screen.dart';
 
@@ -36,16 +36,16 @@ Future<void> openGlobalSearch(BuildContext context, Function(int)? onNavigateTab
   provider.executeSearchForTab(provider.activeTabIndex, '', 'All', media);
 }
 
-class NFileDrawer extends StatelessWidget {
+class FileManagerDrawer extends StatelessWidget {
   final VoidCallback toggleTheme;
   final Function(int)? onNavigateTab;
 
   /// Opened from the Home screen: highlight Home instead of the last browsed volume.
   final bool isHome;
 
-  const NFileDrawer({super.key, required this.toggleTheme, this.onNavigateTab, this.isHome = false});
+  const FileManagerDrawer({super.key, required this.toggleTheme, this.onNavigateTab, this.isHome = false});
 
-  /// Number of NFileDrawers currently shown. Home and the embedded directory tab
+  /// Number of FileManagerDrawers currently shown. Home and the embedded directory tab
   /// have separate drawers; Back handlers check this so only the drawer closes.
   static int _openCount = 0;
   static bool get isAnyOpen => _openCount > 0;
@@ -107,7 +107,7 @@ class NFileDrawer extends StatelessWidget {
                           shape: _rowShape,
                           collapsedShape: _rowShape,
                           initiallyExpanded: fileManager.expandDrawerStorage || !RemotePaths.isRemote(fileManager.rootPath) || inFolder,
-                          leading: NfileIcon(Icons.storage_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
+                          leading: FileManagerIcon(Icons.storage_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
                           title: Text(
                             'Local Storage',
                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.9)),
@@ -178,7 +178,7 @@ class NFileDrawer extends StatelessWidget {
                               shape: _rowShape,
                               collapsedShape: _rowShape,
                               initiallyExpanded: fileManager.expandDrawerStorage || (RemotePaths.isRemote(fileManager.rootPath) && !inFolder),
-                              leading: NfileIcon(Icons.lan_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
+                              leading: FileManagerIcon(Icons.lan_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
                               title: Text(
                                 'Remote Storage',
                                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.9)),
@@ -282,7 +282,7 @@ class NFileDrawer extends StatelessWidget {
                           minTileHeight: _rowHeight,
                           shape: _rowShape,
                           collapsedShape: _rowShape,
-                          leading: NfileIcon(Icons.category_rounded, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
+                          leading: FileManagerIcon(Icons.category_rounded, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
                           title: Text(
                             'Categories',
                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.9)),
@@ -358,7 +358,7 @@ class NFileDrawer extends StatelessWidget {
                         Navigator.pop(context);
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const AboutNFileScreen()),
+                          MaterialPageRoute(builder: (_) => const AboutFileManagerScreen()),
                         );
                       },
                     ),
@@ -463,7 +463,7 @@ class NFileDrawer extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: trailing != null ? 4.0 : 12.0),
             child: Row(
               children: [
-                NfileIcon(icon, size: 22, color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withOpacity(0.8)),
+                FileManagerIcon(icon, size: 22, color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withOpacity(0.8)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -507,7 +507,7 @@ class NFileDrawer extends StatelessWidget {
 
 }
 
-/// Counts itself in [NFileDrawer._openCount] while mounted (the drawer is open).
+/// Counts itself in [FileManagerDrawer._openCount] while mounted (the drawer is open).
 class _DrawerOpenTracker extends StatefulWidget {
   final Widget child;
   const _DrawerOpenTracker({required this.child});
@@ -520,12 +520,12 @@ class _DrawerOpenTrackerState extends State<_DrawerOpenTracker> {
   @override
   void initState() {
     super.initState();
-    NFileDrawer._openCount++;
+    FileManagerDrawer._openCount++;
   }
 
   @override
   void dispose() {
-    NFileDrawer._openCount--;
+    FileManagerDrawer._openCount--;
     super.dispose();
   }
 

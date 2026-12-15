@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nfile/services/remote/sftp_client.dart';
+import 'package:file_manager/services/remote/sftp_client.dart';
 
 const gb = 1000 * 1000 * 1000;
 

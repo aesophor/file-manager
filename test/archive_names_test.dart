@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

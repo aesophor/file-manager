@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dialog_header.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 
 class ArchiveCreationResult {
   final String archiveName;

@@ -3,7 +3,7 @@ import '../../models/file_item_model.dart';
 import '../../models/file_filter_type.dart';
 import 'package:provider/provider.dart';
 import '../../providers/file_manager_provider.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 import '../../core/utils.dart';
 import '../../services/pin_service.dart';
 import '../../services/app_manager_service.dart';
@@ -230,7 +230,7 @@ class FolderItem extends StatelessWidget {
               ),
               if (!context.select<FileManagerProvider, bool>((p) => p.hideActionMenuButtons))
                 PopupMenuButton<String>(
-                  icon: const NfileIcon(Icons.more_vert, size: 22),
+                  icon: const FileManagerIcon(Icons.more_vert, size: 22),
                   shape: ContextMenu.shape,
                   position: ContextMenu.position,
                   elevation: ContextMenu.elevation,

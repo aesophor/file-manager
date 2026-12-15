@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 
 /// One look for every popup / context menu in the app
 abstract final class ContextMenu {
@@ -45,7 +45,7 @@ abstract final class ContextMenu {
 
   /// Icon + label row, for entries that need a custom [PopupMenuItem]
   static Widget row(IconData icon, String label, {Color? color, Color? iconColor}) => Row(children: [
-        NfileIcon(icon, size: iconSize, color: iconColor ?? color),
+        FileManagerIcon(icon, size: iconSize, color: iconColor ?? color),
         const SizedBox(width: iconGap),
         Flexible(child: Text(label, style: labelStyle.copyWith(color: color))),
       ]);

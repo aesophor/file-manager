@@ -7,7 +7,7 @@ import 'create_archive_dialog.dart';
 import 'choice_button.dart';
 import 'dialog_header.dart';
 import 'file_operation_progress_dialog.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 
 class DragDropActionDialog extends StatefulWidget {
   final List<String> sourcePaths;

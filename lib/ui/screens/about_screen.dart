@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 
-class AboutNFileScreen extends StatelessWidget {
-  const AboutNFileScreen({super.key});
+class AboutFileManagerScreen extends StatelessWidget {
+  const AboutFileManagerScreen({super.key});
 
   Future<void> _launchUrl(BuildContext context, String urlString) async {
     final Uri url = Uri.parse(urlString);

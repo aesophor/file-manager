@@ -23,20 +23,20 @@ import '../widgets/create_archive_dialog.dart';
 import '../widgets/batch_rename_dialog.dart';
 import '../widgets/selection_action_bar.dart';
 import '../widgets/file_operation_progress_dialog.dart';
-import '../widgets/nfile_drawer.dart';
+import '../widgets/file_manager_drawer.dart';
 import '../widgets/restricted_folder_banner.dart';
 import '../widgets/directory_tab_bar.dart';
 import '../../services/remote/on_phone_files.dart';
 import '../../services/pin_service.dart';
 import '../../services/folder_share_service.dart';
 import '../widgets/pane_browser.dart';
-import '../widgets/nfile_address_bar.dart';
+import '../widgets/file_manager_address_bar.dart';
 import '../../services/network_connections_service.dart';
 import 'network_connection_wizard_screen.dart';
 import '../../services/open_with_service.dart';
 import '../../services/remote/remote_paths.dart';
 import '../widgets/info_dialog.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 import '../widgets/context_menu.dart';
 
 class DirectoryScreen extends StatefulWidget {
@@ -96,7 +96,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
   bool _addressBarFocused = false;
 
   void _onGlobalFocusChanged() {
-    final focused = NFileAddressBar.isEditingFocused();
+    final focused = FileManagerAddressBar.isEditingFocused();
     if (focused != _addressBarFocused && mounted) {
       setState(() => _addressBarFocused = focused);
     }
@@ -1427,7 +1427,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
           child: Scaffold(
             key: _scaffoldKey,
             onDrawerChanged: (open) => setState(() => _drawerOpen = open),
-            drawer: NFileDrawer(
+            drawer: FileManagerDrawer(
               toggleTheme: widget.toggleTheme,
               onNavigateTab: widget.onNavigateTab,
             ),
@@ -1744,7 +1744,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
             ),
             body: Column(
               children: [
-                if (provider.showAddressBar) const NFileAddressBar(),
+                if (provider.showAddressBar) const FileManagerAddressBar(),
                 if (provider.filterType != FileFilterType.all)
                   _buildActiveFilterBanner(context, provider),
                 if (provider.activeTab.isSearchActive &&

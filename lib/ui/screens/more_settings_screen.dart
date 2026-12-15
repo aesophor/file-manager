@@ -11,7 +11,7 @@ import '../../providers/file_manager_provider.dart';
 import '../../core/utils.dart';
 import '../widgets/quick_categories_grid.dart';
 import '../../services/preferences_service.dart';
-import '../widgets/nfile_icon.dart';
+import '../widgets/file_manager_icon.dart';
 import '../widgets/default_apps_sheet.dart';
 import '../../services/recycle_bin_service.dart';
 import 'package:path/path.dart' as p;
@@ -718,7 +718,7 @@ class _MoreSettingsScreenState extends State<MoreSettingsScreen> {
                 )
               : const Text('Settings'),
           leading: IconButton(
-            icon: const NfileIcon(Icons.arrow_back),
+            icon: const FileManagerIcon(Icons.arrow_back),
             onPressed: () {
               if (_isSearching) {
                 _stopSearching();
@@ -866,7 +866,7 @@ class SettingsTile extends StatelessWidget {
             color: theme.colorScheme.primary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: NfileIcon(icon, color: theme.colorScheme.primary, size: 22),
+          child: FileManagerIcon(icon, color: theme.colorScheme.primary, size: 22),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         subtitle: warning
@@ -913,7 +913,7 @@ class _SettingsCategoryScreenState extends State<SettingsCategoryScreen> {
       appBar: AppBar(
         title: Text(widget.category.title),
         leading: IconButton(
-          icon: const NfileIcon(Icons.arrow_back),
+          icon: const FileManagerIcon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -1125,7 +1125,7 @@ class _RemoteStorageSettingsScreenState extends State<RemoteStorageSettingsScree
       appBar: AppBar(
         title: const Text('Remote File Cache'),
         leading: IconButton(
-          icon: const NfileIcon(Icons.arrow_back),
+          icon: const FileManagerIcon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),

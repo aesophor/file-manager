@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 import '../ui/widgets/background_operation_progress_dialog.dart';
 import 'archive_service.dart';
 import 'native_archive_service.dart';
-import 'package:nfile/services/archive_names.dart';
+import 'package:file_manager/services/archive_names.dart';
 
 class BackgroundOperation {
   final String id;

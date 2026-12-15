@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nfile/services/remote/google_drive_client.dart';
+import 'package:file_manager/services/remote/google_drive_client.dart';
 
 /// A tiny in-memory Drive API v3: folders, files, resumable uploads, and
 /// errors injected on demand.

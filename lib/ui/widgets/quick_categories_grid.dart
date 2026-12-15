@@ -9,7 +9,7 @@ import '../screens/storage_analyzer/app_manager_screen.dart';
 import '../screens/more_settings_screen.dart';
 import '../screens/recycle_bin_screen.dart';
 import 'collapsible_section.dart';
-import 'nfile_icon.dart';
+import 'file_manager_icon.dart';
 
 
 /// Category icon outline on Home: a rounded square (was a circle).
@@ -256,7 +256,7 @@ class QuickCategoriesGrid extends StatelessWidget {
                                   width: 60,
                                   height: 60,
                                   alignment: Alignment.center,
-                                  child: NfileIcon(icon, color: color, size: 31),
+                                  child: FileManagerIcon(icon, color: color, size: 31),
                                 ),
                               ),
                             ),
@@ -482,7 +482,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
                 child: Icon(Icons.drag_indicator, color: muted),
               ),
             ),
-            Opacity(opacity: dim, child: NfileIcon(icon, color: color, size: 20)),
+            Opacity(opacity: dim, child: FileManagerIcon(icon, color: color, size: 20)),
             const SizedBox(width: 12),
             Expanded(
               child: Opacity(
@@ -513,7 +513,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
               ),
             if (isCustom)
               IconButton(
-                icon: const NfileIcon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                icon: const FileManagerIcon(Icons.delete_outline, color: Colors.redAccent, size: 20),
                 tooltip: 'Delete Shortcut',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => widget.provider.removeCustomShortcut(label),
@@ -592,7 +592,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
                           )
                         else
                           IconButton(
-                            icon: const NfileIcon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                            icon: const FileManagerIcon(Icons.delete_outline, color: Colors.redAccent, size: 18),
                             tooltip: 'Exclude Location',
                             onPressed: () {
                               widget.provider.excludeDefaultCategoryPath(label, path);
@@ -634,7 +634,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
                         ),
                         child: Row(
                           children: [
-                            const NfileIcon(Icons.folder, size: 16, color: Colors.grey),
+                            const FileManagerIcon(Icons.folder, size: 16, color: Colors.grey),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -645,7 +645,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
                               ),
                             ),
                             IconButton(
-                              icon: const NfileIcon(Icons.delete_outline, color: Colors.redAccent, size: 18),
+                              icon: const FileManagerIcon(Icons.delete_outline, color: Colors.redAccent, size: 18),
                               onPressed: () {
                                 widget.provider.removeCustomCategoryPath(label, path);
                               },
@@ -671,7 +671,7 @@ class _CategoryItemWidgetState extends State<CategoryItemWidget> {
                       }
                     }
                   },
-                  icon: const NfileIcon(Icons.create_new_folder_outlined, size: 16),
+                  icon: const FileManagerIcon(Icons.create_new_folder_outlined, size: 16),
                   label: const Text('Add Custom Path', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.primary,

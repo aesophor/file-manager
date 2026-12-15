@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nfile/services/remote/on_phone_files.dart';
+import 'package:file_manager/services/remote/on_phone_files.dart';
 
 void main() {
   test('text sniff: a character cut at 4 KB still counts as text', () {
