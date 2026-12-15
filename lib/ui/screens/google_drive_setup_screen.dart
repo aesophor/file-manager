@@ -106,8 +106,8 @@ class _GoogleDriveSetupScreenState extends State<GoogleDriveSetupScreen> {
       'https://console.cloud.google.com/auth/overview',
     ),
     (
-      'Add yourself as a test user',
-      'Left sidebar > Audience > Test users > + Add users > your Gmail > Save. Keep Publishing status at "Testing". Google will then ask you to sign in again every 7 days.',
+      'Publish the app',
+      'Left sidebar > Branding > fill in App home page and Privacy policy link (any page of yours, e.g. your GitHub profile) > Save. Then Audience > Publish app > Confirm.',
       'https://console.cloud.google.com/auth/audience',
     ),
     (
