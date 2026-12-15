@@ -355,7 +355,7 @@ class _AppManagerScreenState extends State<AppManagerScreen> with SingleTickerPr
           ),
           const SizedBox(height: 6),
           Text(
-            'To see exact app storage sizes (APK + data + cache) instead of just the raw installer size, please enable the Usage Access permission for NFile in System Settings.',
+            'To see exact app storage sizes (APK + data + cache) instead of just the raw installer size, please enable the Usage Access permission for File Manager in System Settings.',
             style: TextStyle(
               fontSize: 12.5,
               color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),

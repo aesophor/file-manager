@@ -1,4 +1,4 @@
-NFile is a beautiful File Manager application designed to provide a highly aesthetic file management experience on Android. It features a stunning interface with custom and expressive Material Design icon options, a dynamic AMOLED-friendly dark mode, and a fluid user experience.
+File Manager is a beautiful file manager application designed to provide a highly aesthetic file management experience on Android. It features a stunning interface with custom and expressive Material Design icon options, a dynamic AMOLED-friendly dark mode, and a fluid user experience.
 
 Features:
 - Premium UI/UX: Textured and alpha-blended glassmorphic design that feels modern and premium.

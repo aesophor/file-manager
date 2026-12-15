@@ -31,7 +31,7 @@ class SettingsBackupService {
     'cached_used_storage',
   };
 
-  static const String _defaultBackupFileName = 'nfile_settings_backup.json';
+  static const String _defaultBackupFileName = 'file_manager_settings_backup.json';
 
   /// Saves the settings to [dir] (default: the backup folder in Settings).
   static Future<void> backupSettings(BuildContext context, {String? dir}) async {
@@ -64,7 +64,7 @@ class SettingsBackupService {
       // Write to timestamped backup file
       final now = DateTime.now();
       final timestamp = '${now.year}${_twoDigits(now.month)}${_twoDigits(now.day)}_${_twoDigits(now.hour)}${_twoDigits(now.minute)}${_twoDigits(now.second)}';
-      final timestampedFile = File('$backupDir/nfile_settings_backup_$timestamp.json');
+      final timestampedFile = File('$backupDir/file_manager_settings_backup_$timestamp.json');
       await timestampedFile.writeAsString(jsonStr);
 
       if (context.mounted) {
