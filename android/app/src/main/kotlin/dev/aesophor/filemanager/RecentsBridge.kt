@@ -98,42 +98,57 @@ class RecentsBridge(private val context: Context, messenger: BinaryMessenger) {
         val nowSec = System.currentTimeMillis() / 1000
         // path -> [size, modifiedMs, sortKeySec]
         val found = LinkedHashMap<String, Triple<Long, Long, Long>>()
+        // dir -> has a .nomedia in it or above it; one File.exists per folder per query
+        val nomedia = HashMap<String, Boolean>()
         // Newest additions (new downloads, copies, screenshots) and newest edits;
         // date_modified in the future (bad mtimes from archives) is ignored
         for ((sortCol, extra) in listOf(
             MediaStore.MediaColumns.DATE_ADDED to "",
             MediaStore.MediaColumns.DATE_MODIFIED to " AND ${MediaStore.MediaColumns.DATE_MODIFIED} <= $nowSec",
         )) {
-            val args = Bundle().apply {
-                putString(
-                    ContentResolver.QUERY_ARG_SQL_SELECTION,
-                    "format != 12289$extra", // 0x3001 = folder
-                )
-                putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "$sortCol DESC")
-                putInt(ContentResolver.QUERY_ARG_LIMIT, limit * 4)
-                // Files pushed over adb stay pending forever; in-progress downloads
-                // are pending too but named ".pending-…", so hidden() drops them
-                putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
-            }
-            context.contentResolver.query(
-                filesUri,
-                arrayOf(
-                    MediaStore.MediaColumns.DATA,
-                    MediaStore.MediaColumns.SIZE,
-                    MediaStore.MediaColumns.DATE_ADDED,
-                    MediaStore.MediaColumns.DATE_MODIFIED,
-                ),
-                args,
-                null,
-            )?.use { c ->
-                while (c.moveToNext()) {
-                    val path = c.getString(0) ?: continue
-                    if (found.containsKey(path) || hidden(path)) continue
-                    val added = if (c.isNull(2)) 0L else c.getLong(2)
-                    var modified = if (c.isNull(3)) 0L else c.getLong(3)
-                    if (modified > nowSec) modified = 0L
-                    found[path] = Triple(c.getLong(1), modified, maxOf(added, modified))
+            // Page further back while filtered-out rows (dot folders, .nomedia folders
+            // such as a game's saves) crowd out the newest ones; capped at 25 pages
+            val page = limit * 4
+            var kept = 0
+            var offset = 0
+            while (kept < limit * 2 && offset < page * 25) {
+                val args = Bundle().apply {
+                    putString(
+                        ContentResolver.QUERY_ARG_SQL_SELECTION,
+                        "format != 12289$extra", // 0x3001 = folder
+                    )
+                    putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "$sortCol DESC")
+                    putInt(ContentResolver.QUERY_ARG_LIMIT, page)
+                    putInt(ContentResolver.QUERY_ARG_OFFSET, offset)
+                    // Files pushed over adb stay pending forever; in-progress downloads
+                    // are pending too but named ".pending-…", so hidden() drops them
+                    putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
                 }
+                var rows = 0
+                context.contentResolver.query(
+                    filesUri,
+                    arrayOf(
+                        MediaStore.MediaColumns.DATA,
+                        MediaStore.MediaColumns.SIZE,
+                        MediaStore.MediaColumns.DATE_ADDED,
+                        MediaStore.MediaColumns.DATE_MODIFIED,
+                    ),
+                    args,
+                    null,
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        rows++
+                        val path = c.getString(0) ?: continue
+                        if (found.containsKey(path) || hidden(path) || underNomedia(File(path).parent, nomedia)) continue
+                        val added = if (c.isNull(2)) 0L else c.getLong(2)
+                        var modified = if (c.isNull(3)) 0L else c.getLong(3)
+                        if (modified > nowSec) modified = 0L
+                        found[path] = Triple(c.getLong(1), modified, maxOf(added, modified))
+                        kept++
+                    }
+                }
+                if (rows < page) break
+                offset += page
             }
         }
         val out = ArrayList<Map<String, Any>>()
@@ -295,6 +310,19 @@ class RecentsBridge(private val context: Context, messenger: BinaryMessenger) {
                 .take(top)
                 .map { mapOf("path" to it.first, "size" to it.second, "modified" to it.third) },
         )
+    }
+
+    /**
+     * Whether [dir] or a folder above it holds a `.nomedia` file. MediaStore still
+     * indexes non-media files (game saves, configs) in such folders, so Recents
+     * checks for it itself.
+     */
+    private fun underNomedia(dir: String?, cache: HashMap<String, Boolean>): Boolean {
+        if (dir == null || dir == "/" || dir == "/storage" || dir == "/storage/emulated") return false
+        cache[dir]?.let { return it }
+        val r = File(dir, ".nomedia").exists() || underNomedia(File(dir).parent, cache)
+        cache[dir] = r
+        return r
     }
 
     /** Dot files / folders, Android/data|obb, and the app's own recycle bin. */
