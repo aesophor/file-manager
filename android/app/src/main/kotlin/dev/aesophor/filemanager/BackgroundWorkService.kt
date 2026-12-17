@@ -132,8 +132,6 @@ class BackgroundWorkService : Service() {
     }
 
     private fun buildNotification(count: Int): Notification {
-        var icon = applicationContext.resources.getIdentifier("ic_launcher", "mipmap", packageName)
-        if (icon == 0) icon = android.R.drawable.ic_dialog_info
         val open = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java).apply {
@@ -143,7 +141,7 @@ class BackgroundWorkService : Service() {
         )
         val text = if (count == 1) "1 operation running" else "$count operations running"
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(icon)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("File Manager")
             .setContentText(text)
             .setOngoing(true)

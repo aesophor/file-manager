@@ -1290,11 +1290,6 @@ class MainActivity : FlutterFragmentActivity() {
                     val max = call.argument<Int>("max") ?: 100
                     val indeterminate = call.argument<Boolean>("indeterminate") ?: false
 
-                    var iconId = applicationContext.resources.getIdentifier("ic_launcher", "mipmap", packageName)
-                    if (iconId == 0) {
-                        iconId = android.R.drawable.ic_dialog_info
-                    }
-
                     val cancelIntent = Intent(ACTION_CANCEL_OPERATION).apply {
                         setPackage(packageName)
                         putExtra("id", id)
@@ -1319,7 +1314,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val builder = NotificationCompat.Builder(this@MainActivity, channelId)
                         .setContentTitle(title)
                         .setContentText(message)
-                        .setSmallIcon(iconId)
+                        .setSmallIcon(R.drawable.ic_notification)
                         .setOngoing(progress < max)
                         .setAutoCancel(progress >= max)
                         .setContentIntent(openPendingIntent)
