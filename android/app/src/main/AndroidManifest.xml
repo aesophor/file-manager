@@ -23,10 +23,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- The application icon is a plain transparent bitmap with no adaptive
+         version: launchers such as Smart Launcher load it for "Not adaptive".
+         The launcher entry (.MainActivityDefault) has the adaptive icon. Don't
+         put an icon on .MainActivity, it would replace this one there. -->
     <application
         android:label="File Manager"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_transparent"
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true">
         <activity
