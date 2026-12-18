@@ -805,8 +805,8 @@ class SettingsTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
-  /// On/off setting: shows a switch with this value, toggled by [onTap]
-  /// (greyed out when [onTap] is null)
+  /// On/off setting: shows a switch with this value, toggled by [onTap] from
+  /// the switch only (greyed out when [onTap] is null)
   final bool? value;
 
   /// Sub-option of the tile above it
@@ -883,8 +883,9 @@ class SettingsTile extends StatelessWidget {
                 ],
               )
             : Text(subtitle, style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface.withOpacity(0.6))),
-        trailing: trailing != null ? IgnorePointer(child: trailing) : null,
-        onTap: onTap,
+        // An on/off setting changes only from its switch, not the whole row
+        trailing: value != null || trailing == null ? trailing : IgnorePointer(child: trailing),
+        onTap: value == null ? onTap : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
