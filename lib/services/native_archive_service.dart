@@ -60,7 +60,7 @@ class NativeArchiveService {
   /// (.tar.zst: reads the file's first bytes, see [isLegacyZst]).
   static bool handles(String path) {
     final lower = path.toLowerCase();
-    // Install packages (.apk, .xapk, …) are zip files: read without
+    // Install packages (.apk, .xapk, .jar, …) are zip files: read without
     // loading them whole (an .xapk can be hundreds of MB), and read-only
     return ApkInstallerService.isPackage(path) ||
         lower.endsWith('.rar') ||

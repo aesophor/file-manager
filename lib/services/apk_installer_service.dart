@@ -6,6 +6,7 @@ import 'package:open_filex/open_filex.dart';
 import 'archive_service.dart';
 import '../ui/widgets/progress_dialog.dart';
 import 'app_manager_service.dart';
+import 'open_with_service.dart';
 
 class ApkInstallerService {
   static const List<String> apkExtensions = ['.apk', '.xapk', '.apks', '.apkm', '.aab'];
@@ -15,15 +16,24 @@ class ApkInstallerService {
     return apkExtensions.contains(ext);
   }
 
-  /// An install package (an Android one, [isApk]). All are zip files: the
-  /// built-in viewer shows what they contain.
-  static bool isPackage(String path) => isApk(path);
+  /// An install package: an Android one ([isApk]) or a J2ME game (.jar). All
+  /// are zip files: the built-in viewer shows what they contain.
+  static bool isPackage(String path) => isApk(path) || p.extension(path).toLowerCase() == '.jar';
 
-  /// Whether "Install package" is what opening [path] does by default.
-  static Future<bool> installIsDefault(String path) async => isApk(path);
+  /// Whether "Install package" is what opening [path] does by default: always
+  /// for an Android package, for a .jar only with J2ME Manager installed.
+  static Future<bool> installIsDefault(String path) async =>
+      isApk(path) || (isPackage(path) && await OpenWithService.j2meManagerPackage() != null);
 
-  /// Installs package [path] ([isPackage]).
-  static Future<void> install(BuildContext context, String path) => installApk(context, path);
+  /// Installs package [path] ([isPackage]): a .jar with J2ME Manager's
+  /// install popup, an Android package with [installApk].
+  static Future<void> install(BuildContext context, String path) async {
+    if (isApk(path)) return installApk(context, path);
+    if (await OpenWithService.installJar(path) || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Installing a .jar needs J2ME Manager'), behavior: SnackBarBehavior.floating),
+    );
+  }
 
   /// Bundles extracted for installation (cache/apk_bundles) older than an
   /// hour: the installer has read them by then. Run at start and before each

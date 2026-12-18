@@ -29,7 +29,7 @@ class AndroidLibArchive : LibArchiveApi {
             // out as garbage
             Archive.readSupportFormatTar(a)
             Archive.readSupportFilterZstd(a)
-            // Install packages (.apk, .xapk, …), shown in the archive
+            // Install packages (.apk, .xapk, .jar, …), shown in the archive
             // viewer. Only for them: a .rar whose last file is a zip could
             // otherwise be read as that zip
             if (volumes.first().extension.lowercase() in PACKAGE_EXTENSIONS) {
@@ -236,4 +236,4 @@ class AndroidLibArchive : LibArchiveApi {
 }
 
 /** Install packages: zip files (see ApkInstallerService.isPackage in Dart). */
-private val PACKAGE_EXTENSIONS = setOf("apk", "xapk", "apks", "apkm", "aab")
+private val PACKAGE_EXTENSIONS = setOf("apk", "xapk", "apks", "apkm", "aab", "jar")

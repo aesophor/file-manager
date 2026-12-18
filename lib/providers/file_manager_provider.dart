@@ -3547,7 +3547,7 @@ class FileManagerProvider extends ChangeNotifier {
     if (const ['.db', '.sqlite', '.sqlite3', '.db3'].contains(ext)) return true;
     if (docExts.contains(ext)) return true;
     if (ApkInstallerService.isPackage(path)) return true;
-    // Unrecognized types (e.g. .jar, .iso) have no built-in viewer; they go to "Open with"
+    // Unrecognized types (e.g. .iso) have no built-in viewer; they go to "Open with"
     return false;
   }
 
@@ -3626,6 +3626,7 @@ class FileManagerProvider extends ChangeNotifier {
     if (OnPhoneFiles.handles(path) && !shouldOpenExternally(path)) {
       final ext = p.extension(path).toLowerCase();
       const ownFile = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.epub', '.odt', '.db', '.sqlite', '.sqlite3', '.db3'];
+      // (A .jar is installed in place: J2ME Manager gets the file itself)
       if (FileUtils.isArchive(path) ||
           ownFile.contains(ext) ||
           ApkInstallerService.isApk(path) ||
@@ -3645,7 +3646,13 @@ class FileManagerProvider extends ChangeNotifier {
     const docExts = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.epub', '.odt'];
 
     if (ApkInstallerService.isPackage(path) && !viewContents) {
-      await installPackage(context, path);
+      if (await ApkInstallerService.installIsDefault(path)) {
+        if (context.mounted) await installPackage(context, path);
+      } else if (context.mounted) {
+        // A .jar without J2ME Manager: the chooser, as for a type with no
+        // default (its viewer is one of the choices)
+        await OpenWithService.open(context, path);
+      }
       return;
     }
     if (!context.mounted) return;
@@ -3682,10 +3689,7 @@ class FileManagerProvider extends ChangeNotifier {
     } else if (docExts.contains(ext)) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => DocumentViewerScreen(filePath: path)));
     } else {
-      // A J2ME game: J2ME Manager's install / update popup, like an APK
-      if (ext == '.jar' && await OpenWithService.installJar(path)) return;
-      if (!context.mounted) return;
-      // Unrecognized file type (e.g. .jar): let the user pick an app instead of
+      // Unrecognized file type (e.g. .iso): let the user pick an app instead of
       // showing binary data in the text editor
       await OpenWithService.open(context, path);
     }
@@ -3727,11 +3731,12 @@ class FileManagerProvider extends ChangeNotifier {
         final action = hasNativeViewer(path) ? PreferencesService.getDefaultOpenAction(p.extension(path).toLowerCase()) : null;
         // (A type with no built-in viewer always ends in the chooser; one
         // without an extension is told by its content, after the download.
-        // A .jar goes to J2ME Manager's install popup when it is installed)
-        final jarInstall = p.extension(path).toLowerCase() == '.jar' && await OpenWithService.j2meManagerPackage() != null;
+        // So does a .jar without J2ME Manager: no install to do)
+        final noInstall = ApkInstallerService.isPackage(path) && !await ApkInstallerService.installIsDefault(path);
         if (!context.mounted) return;
-        final chooser = shouldOpenExternally(path) ||
-            (p.extension(path).isNotEmpty && !hasNativeViewer(path) && !jarInstall) ||
+        final chooser = noInstall ||
+            shouldOpenExternally(path) ||
+            (p.extension(path).isNotEmpty && !hasNativeViewer(path)) ||
             (action != 'native' &&
                 action != 'external' &&
                 showOpenWithPopup &&

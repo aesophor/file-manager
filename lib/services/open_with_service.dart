@@ -42,7 +42,7 @@ class OpenWithService {
     // choice ("open as text"), when the editor is turned on
     final isText = provider.viewerKindFor(path) == 'text';
     final editorAvailable = provider.isBuiltInViewerEnabled('text') && !(builtInAvailable && isText);
-    // An install package (.apk, .xapk, …): "Install package" first; the
+    // An install package (.apk, .jar, …): "Install package" first; the
     // built-in viewer shows what it contains
     final isPackage = ApkInstallerService.isPackage(path);
 
@@ -54,6 +54,7 @@ class OpenWithService {
           if (local != null && context.mounted) await provider.openFileNatively(context, local, viewContents: true);
           return;
         }
+        // (A .jar's install needs J2ME Manager: gone, ask again)
         if (saved == 'install' && isPackage && await ApkInstallerService.installIsDefault(path)) {
           final local = await file();
           if (local != null && context.mounted) await provider.installPackage(context, local);

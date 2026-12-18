@@ -34,7 +34,7 @@ class OpenWithChooserSheet extends StatefulWidget {
   /// Adds "Built-in Text Editor" (open the file as text in the editor)
   final bool includeEditor;
 
-  /// Adds "Install package" at the top (an install package: .apk, .xapk, …);
+  /// Adds "Install package" at the top (an install package: .apk, .jar, …);
   /// [installSelected]: selected from the start (it's the default)
   final bool includeInstall;
   final bool installSelected;
