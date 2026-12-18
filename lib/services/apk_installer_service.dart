@@ -35,20 +35,41 @@ class ApkInstallerService {
     );
   }
 
-  /// Bundles extracted for installation (cache/apk_bundles) older than an
-  /// hour: the installer has read them by then. Run at start and before each
-  /// new bundle.
+  /// Deletes the bundles extracted for installation (cache/apk_bundles).
+  /// Run at start and before each new bundle: an APK handed to the system
+  /// installer before then has been copied by it already.
   static Future<void> deleteOldBundles() async {
     try {
       final dir = Directory(p.join((await getTemporaryDirectory()).path, 'apk_bundles'));
       if (!await dir.exists()) return;
-      final cutoff = DateTime.now().subtract(const Duration(hours: 1));
       await for (final e in dir.list(followLinks: false)) {
         try {
-          if ((await e.stat()).modified.isBefore(cutoff)) await e.delete(recursive: true);
+          await e.delete(recursive: true);
         } catch (_) {}
       }
     } catch (_) {}
+  }
+
+  /// A bundle's APK handed to the system installer, deleted once File Manager
+  /// is back in front after the installer: the installer copies the APK
+  /// before it asks to install, so the extracted one isn't needed then.
+  static Directory? _handedOff;
+  static bool _left = false;
+  static AppLifecycleListener? _lifecycle;
+
+  static void _deleteWhenBack(Directory dir) {
+    _handedOff = dir;
+    _left = false;
+    _lifecycle ??= AppLifecycleListener(onStateChange: (state) {
+      if (_handedOff == null) return;
+      if (state != AppLifecycleState.resumed) {
+        _left = true;
+      } else if (_left) {
+        final done = _handedOff!;
+        _handedOff = null;
+        done.delete(recursive: true).catchError((_) => done);
+      }
+    });
   }
 
   static Future<void> installApk(BuildContext context, String path) async {
@@ -67,8 +88,8 @@ class ApkInstallerService {
     );
 
     Directory? extractDir;
-    // A single APK is opened by the system installer, which reads it later:
-    // deleteOldBundles removes it then
+    // A single APK is opened by the system installer, which reads it after
+    // this returns: deleted when File Manager is back (_deleteWhenBack)
     var keep = false;
     try {
       await deleteOldBundles();
@@ -126,6 +147,7 @@ class ApkInstallerService {
 
       if (allApks.length == 1) {
         keep = true;
+        _deleteWhenBack(extractDir);
         await OpenFilex.open(allApks.first.path);
       } else {
         // Multiple APK splits found! Install them together using our split
