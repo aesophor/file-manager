@@ -15,6 +15,22 @@ class ApkInstallerService {
     return apkExtensions.contains(ext);
   }
 
+  /// Bundles extracted for installation (cache/apk_bundles) older than an
+  /// hour: the installer has read them by then. Run at start and before each
+  /// new bundle.
+  static Future<void> deleteOldBundles() async {
+    try {
+      final dir = Directory(p.join((await getTemporaryDirectory()).path, 'apk_bundles'));
+      if (!await dir.exists()) return;
+      final cutoff = DateTime.now().subtract(const Duration(hours: 1));
+      await for (final e in dir.list(followLinks: false)) {
+        try {
+          if ((await e.stat()).modified.isBefore(cutoff)) await e.delete(recursive: true);
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
   static Future<void> installApk(BuildContext context, String path) async {
     final ext = p.extension(path).toLowerCase();
 
@@ -30,14 +46,18 @@ class ApkInstallerService {
       builder: (_) => const ProgressDialog(message: 'Extracting package bundle for installation...'),
     );
 
+    Directory? extractDir;
+    // A single APK is opened by the system installer, which reads it later:
+    // deleteOldBundles removes it then
+    var keep = false;
     try {
+      await deleteOldBundles();
       final tempDir = await getTemporaryDirectory();
-      final bundleDirName = p.basenameWithoutExtension(path).replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
-      final extractDir = Directory(p.join(tempDir.path, 'apk_bundles', bundleDirName));
-
-      if (await extractDir.exists()) {
-        await extractDir.delete(recursive: true);
-      }
+      // Its own folder each time: the same bundle opened again must not
+      // delete or replace the files an earlier install is still using
+      final bundleDirName = '${p.basenameWithoutExtension(path).replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}'
+          '_${DateTime.now().microsecondsSinceEpoch}';
+      extractDir = Directory(p.join(tempDir.path, 'apk_bundles', bundleDirName));
       await extractDir.create(recursive: true);
 
       // Extract the bundle
@@ -50,7 +70,8 @@ class ApkInstallerService {
 
       List<File> allApks = [];
 
-      await for (final entity in extractDir.list(recursive: true)) {
+      final entities = await extractDir.list(recursive: true).toList();
+      for (final entity in entities) {
         if (entity is File && p.extension(entity.path).toLowerCase() == '.apk') {
           allApks.add(entity);
         } else if (entity is File && p.extension(entity.path).toLowerCase() == '.obb') {
@@ -63,6 +84,10 @@ class ApkInstallerService {
               await targetObbDir.create(recursive: true);
             }
             await entity.copy('${targetObbDir.path}/$obbFileName');
+          } catch (_) {}
+          // Not needed here any more (and often hundreds of MB)
+          try {
+            await entity.delete();
           } catch (_) {}
         }
       }
@@ -80,9 +105,11 @@ class ApkInstallerService {
       Navigator.pop(context); // Close loading dialog
 
       if (allApks.length == 1) {
+        keep = true;
         await OpenFilex.open(allApks.first.path);
       } else {
-        // Multiple APK splits found! Install them together using our split installer
+        // Multiple APK splits found! Install them together using our split
+        // installer (it copies them into the install session before returning)
         final apkPaths = allApks.map((f) => f.path).toList();
         final success = await AppManagerService.installSplitApks(apkPaths);
         if (!success && context.mounted) {
@@ -97,6 +124,12 @@ class ApkInstallerService {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to extract package bundle: $e')),
       );
+    } finally {
+      if (!keep) {
+        try {
+          await extractDir?.delete(recursive: true);
+        } catch (_) {}
+      }
     }
   }
 }

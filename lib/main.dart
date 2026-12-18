@@ -14,6 +14,7 @@ import 'providers/media_provider.dart';
 import 'services/preferences_service.dart';
 import 'services/network_connections_service.dart';
 import 'services/intent_handler_service.dart';
+import 'services/apk_installer_service.dart';
 import 'services/pin_service.dart';
 import 'services/recycle_bin_service.dart';
 import 'ui/screens/home_screen.dart';
@@ -208,6 +209,7 @@ class _FileManagerAppState extends State<FileManagerApp> {
       if (call.method == 'incoming') await _takeIncoming();
     });
     unawaited(IntentHandlerService.deleteOldCopies());
+    unawaited(ApkInstallerService.deleteOldBundles());
     _takeIncoming(initial: true);
   }
 
