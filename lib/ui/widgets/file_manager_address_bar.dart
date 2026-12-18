@@ -132,12 +132,13 @@ class _FileManagerAddressBarState extends State<FileManagerAddressBar> {
   List<BreadcrumbSegment> _getBreadcrumbs(String path, List<StorageVolume> volumes) {
     final List<BreadcrumbSegment> list = [];
 
-    // Network folder: "<connection name> › share › dir"
+    // Network folder: "<connection name> › share › dir", named as the title
+    // above (its address is under the title)
     final conn = RemotePaths.connectionFor(path);
     if (conn != null) {
       final start = RemotePaths.rootFor(conn);
       final base = (path == start || path.startsWith('$start/')) ? start : RemotePaths.make(conn.id, '/');
-      list.add(BreadcrumbSegment(name: conn.displayName, path: base));
+      list.add(BreadcrumbSegment(name: conn.shortName, path: base));
       var current = base;
       for (final part in path.substring(base.length).split('/').where((e) => e.isNotEmpty)) {
         current = '$current/$part';
