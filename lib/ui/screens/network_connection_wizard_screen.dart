@@ -11,6 +11,8 @@ import '../../services/remote/lan_client.dart';
 import 'google_drive_setup_screen.dart';
 
 class NetworkConnectionWizardScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Connect to Server';
   const NetworkConnectionWizardScreen({super.key});
 
   @override
@@ -319,7 +321,7 @@ class _NetworkConnectionWizardScreenState extends State<NetworkConnectionWizardS
           onPressed: _prevStep,
         ),
         title: const Text(
-          'Connect to Server',
+          NetworkConnectionWizardScreen.title,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [

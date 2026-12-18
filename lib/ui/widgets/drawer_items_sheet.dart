@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../providers/file_manager_provider.dart';
+import 'file_manager_drawer.dart';
 
 /// Settings > Customize Drawer: check to show the drawer's storage groups,
 /// Secure Vault and Recycle Bin; applied right away. Local Storage always
@@ -69,7 +70,7 @@ class DrawerItemsSheet extends StatelessWidget {
                           child: Opacity(
                             opacity: visible ? 1 : 0.45,
                             child: Text(
-                              FileManagerProvider.drawerItemLabels[item] ?? item,
+                              FileManagerDrawer.itemLabels[item] ?? item,
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),

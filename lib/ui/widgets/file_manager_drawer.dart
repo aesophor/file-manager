@@ -15,6 +15,7 @@ import 'quick_categories_grid.dart';
 import 'file_manager_icon.dart';
 import '../screens/internal_file_picker_screen.dart';
 import '../screens/recycle_bin_screen.dart';
+import '../screens/home_screen.dart';
 
 /// Switches to the Browse tab and starts a search across internal storage.
 /// Shared by the drawer's "Global Search" item and the Home screen search button.
@@ -44,6 +45,18 @@ class FileManagerDrawer extends StatelessWidget {
   final bool isHome;
 
   const FileManagerDrawer({super.key, required this.toggleTheme, this.onNavigateTab, this.isHome = false});
+
+  static const localStorageTitle = 'Local Storage';
+  static const remoteStorageTitle = 'Remote Storage';
+
+  /// Names of the rows Settings > Customize Drawer shows or hides
+  /// ([FileManagerProvider.drawerItems]), as the drawer shows them
+  static const itemLabels = {
+    'local': localStorageTitle,
+    'remote': remoteStorageTitle,
+    'vault': VaultLockScreen.title,
+    'recycle': RecycleBinScreen.title,
+  };
 
   /// Number of FileManagerDrawers currently shown. Home and the embedded directory tab
   /// have separate drawers; Back handlers check this so only the drawer closes.
@@ -92,7 +105,7 @@ class FileManagerDrawer extends StatelessWidget {
                     _buildDrawerTile(
                       context,
                       icon: Icons.home_outlined,
-                      title: 'Home',
+                      title: HomeScreen.title,
                       isSelected: isHome,
                       onTap: () {
                         Navigator.pop(context); // Close drawer
@@ -109,7 +122,7 @@ class FileManagerDrawer extends StatelessWidget {
                           initiallyExpanded: fileManager.expandDrawerStorage || !RemotePaths.isRemote(fileManager.rootPath) || inFolder,
                           leading: FileManagerIcon(Icons.storage_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
                           title: Text(
-                            'Local Storage',
+                            localStorageTitle,
                             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.9)),
                           ),
                           iconColor: theme.colorScheme.primary,
@@ -136,7 +149,7 @@ class FileManagerDrawer extends StatelessWidget {
                       _buildDrawerTile(
                         context,
                         icon: Icons.folder_outlined,
-                        title: vol.name,
+                        title: fileManager.folderTitle(vol),
                         // Same second line as its Home card
                         subtitle: vol.subtitle,
                         isSelected: !isHome && onFolder(vol),
@@ -180,7 +193,7 @@ class FileManagerDrawer extends StatelessWidget {
                               initiallyExpanded: fileManager.expandDrawerStorage || (RemotePaths.isRemote(fileManager.rootPath) && !inFolder),
                               leading: FileManagerIcon(Icons.lan_outlined, size: 22, color: theme.colorScheme.onSurface.withOpacity(0.8)),
                               title: Text(
-                                'Remote Storage',
+                                remoteStorageTitle,
                                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.9)),
                               ),
                               iconColor: theme.colorScheme.primary,
@@ -238,7 +251,7 @@ class FileManagerDrawer extends StatelessWidget {
                             _buildDrawerTile(
                               context,
                               icon: Icons.add_link_rounded,
-                              title: 'Connect to Server',
+                              title: NetworkConnectionWizardScreen.title,
                               onTap: () {
                                 Navigator.pop(context);
                                 Navigator.push(
@@ -257,7 +270,7 @@ class FileManagerDrawer extends StatelessWidget {
                     _buildDrawerTile(
                       context,
                       icon: Icons.lock_outline,
-                      title: 'Secure Vault',
+                      title: VaultLockScreen.title,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(context, MaterialPageRoute(builder: (_) => const VaultLockScreen()));
@@ -267,7 +280,7 @@ class FileManagerDrawer extends StatelessWidget {
                     _buildDrawerTile(
                       context,
                       icon: Icons.delete_outline,
-                      title: 'Recycle Bin',
+                      title: RecycleBinScreen.title,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(context, MaterialPageRoute(builder: (_) => const RecycleBinScreen()));
@@ -344,7 +357,7 @@ class FileManagerDrawer extends StatelessWidget {
                     _buildDrawerTile(
                       context,
                       icon: Icons.settings_outlined,
-                      title: 'Settings',
+                      title: MoreSettingsScreen.title,
                       onTap: () {
                         Navigator.pop(context);
                         Navigator.push(context, MaterialPageRoute(builder: (_) => const MoreSettingsScreen()));

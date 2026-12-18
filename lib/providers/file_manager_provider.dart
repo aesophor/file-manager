@@ -814,12 +814,6 @@ class FileManagerProvider extends ChangeNotifier {
   /// Drawer entries (Settings > Customize Drawer), in drawer order. Local
   /// Storage can't be hidden.
   static const drawerItems = ['local', 'remote', 'vault', 'recycle'];
-  static const drawerItemLabels = {
-    'local': 'Local Storage',
-    'remote': 'Remote Storage',
-    'vault': 'Secure Vault',
-    'recycle': 'Recycle Bin',
-  };
 
   Set<String> _hiddenDrawerItems = PreferencesService.getHiddenDrawerItems().toSet();
 
@@ -3859,6 +3853,12 @@ class FileManagerProvider extends ChangeNotifier {
   /// A picked folder that is a whole drive (e.g. the SD card's top level):
   /// the drive's own entry stands for it (not highlighted, no Home card).
   bool isDriveFolder(StorageVolume v) => _storageVolumes.any((s) => s.path == v.path);
+
+  /// Title of a picked folder's row in the drawer and the storage switcher:
+  /// a whole drive picked as a folder is browsed as that drive, so its name,
+  /// as the Browse title shows it
+  String folderTitle(StorageVolume v) =>
+      _storageVolumes.where((s) => s.path == v.path).firstOrNull?.name ?? v.name;
 
   /// The real folder of a SAF folder on the phone's own storage (internal,
   /// SD card, USB drive): browsed as a normal local folder (all-files access

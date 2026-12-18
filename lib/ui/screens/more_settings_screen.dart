@@ -560,6 +560,8 @@ Future<void> _restoreSettings(BuildContext context) async {
 }
 
 class MoreSettingsScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Settings';
   const MoreSettingsScreen({super.key});
 
   @override
@@ -716,7 +718,7 @@ class _MoreSettingsScreenState extends State<MoreSettingsScreen> {
                     });
                   },
                 )
-              : const Text('Settings'),
+              : const Text(MoreSettingsScreen.title),
           leading: IconButton(
             icon: const FileManagerIcon(Icons.arrow_back),
             onPressed: () {

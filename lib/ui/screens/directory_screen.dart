@@ -1162,7 +1162,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                         ),
                       ),
                       title: Text(
-                        vol.name,
+                        provider.folderTitle(vol),
                         style: TextStyle(
                           fontWeight: isSelected
                               ? FontWeight.bold
@@ -2839,9 +2839,9 @@ class _AnimatedTitleButtonState extends State<_AnimatedTitleButton>
 
   String _volumeTitle(FileManagerProvider provider) {
     final path = provider.currentPath;
-    // Network folder: the connection's name, e.g. "SMB (192.168.1.10)"
+    // Network folder: the connection's name as its drawer row shows it, e.g. "SMB"
     final conn = RemotePaths.connectionFor(path);
-    if (conn != null) return conn.displayName;
+    if (conn != null) return conn.shortName;
     // Browsing a picked folder (its storage switcher row has the ✓): its title
     for (final v in provider.folderVolumes) {
       if (v.path == provider.rootPath && !provider.isDriveFolder(v) && (path == v.path || path.startsWith('${v.path}/'))) {
@@ -2857,9 +2857,18 @@ class _AnimatedTitleButtonState extends State<_AnimatedTitleButton>
     return vol?.name ?? 'Files';
   }
 
+  /// Second line under a network folder's title: its address, as the
+  /// drawer row shows it (two unnamed SMB servers are both "SMB")
+  String? _volumeSubtitle(FileManagerProvider provider) {
+    final host = RemotePaths.connectionFor(provider.currentPath)?.hostLabel ?? '';
+    return host.isEmpty ? null : host;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final provider = context.watch<FileManagerProvider>();
+    final subtitle = _volumeSubtitle(provider);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) => Transform.scale(
@@ -2877,9 +2886,9 @@ class _AnimatedTitleButtonState extends State<_AnimatedTitleButton>
               widget.onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 10.0,
-                vertical: 6.0,
+                vertical: subtitle == null ? 6.0 : 2.0,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -2887,15 +2896,37 @@ class _AnimatedTitleButtonState extends State<_AnimatedTitleButton>
                   // Name of the storage volume being browsed ("Internal Storage",
                   // "SD Card (F929-FA97)", ...); "Files" outside any volume
                   Flexible(
-                    child: Text(
-                      _volumeTitle(context.watch<FileManagerProvider>()),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 22,
-                        letterSpacing: -0.5,
-                      ),
+                    // Two lines fit the toolbar up to 1.3× font size
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: subtitle == null ? double.infinity : 1.3,
+                      child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _volumeTitle(provider),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 22,
+                            letterSpacing: -0.5,
+                            height: subtitle == null ? null : 1.15,
+                          ),
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.15,
+                              color: theme.colorScheme.onSurface.withOpacity(0.6),
+                            ),
+                          ),
+                      ],
+                    ),
                     ),
                   ),
                   const SizedBox(width: 8),

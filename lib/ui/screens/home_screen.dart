@@ -19,6 +19,8 @@ import '../../services/update_service.dart';
 
 
 class HomeScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Home';
   final VoidCallback toggleTheme;
   const HomeScreen({super.key, required this.toggleTheme});
 
@@ -183,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Home',
+                    HomeScreen.title,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontSize: 22, // same size as the drawer title

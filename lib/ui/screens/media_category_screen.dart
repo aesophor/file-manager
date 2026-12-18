@@ -23,7 +23,20 @@ import '../widgets/dialog_header.dart';
 import '../../services/open_with_service.dart';
 import '../widgets/context_menu.dart';
 
-enum MediaType { images, videos, audios, documents, archives, downloads, apks, screenshots }
+enum MediaType {
+  images('Images'),
+  videos('Videos'),
+  audios('Audio'),
+  documents('Documents'),
+  archives('Archives'),
+  downloads('Downloads'),
+  apks('APKs'),
+  screenshots('Screenshots');
+
+  /// Title of its screen, also the label of the drawer row and shortcut that open it
+  final String title;
+  const MediaType(this.title);
+}
 
 class MediaCategoryScreen extends StatefulWidget {
   final MediaType mediaType;
@@ -96,24 +109,7 @@ class _MediaCategoryScreenState extends State<MediaCategoryScreen>
     if (widget.album != null) {
       return widget.album!.name;
     }
-    switch (widget.mediaType) {
-      case MediaType.images:
-        return 'Images';
-      case MediaType.videos:
-        return 'Videos';
-      case MediaType.audios:
-        return 'Audios';
-      case MediaType.documents:
-        return 'Documents';
-      case MediaType.archives:
-        return 'Archives';
-      case MediaType.downloads:
-        return 'Downloads';
-      case MediaType.apks:
-        return 'APKs';
-      case MediaType.screenshots:
-        return 'Screenshots';
-    }
+    return widget.mediaType.title;
   }
 
   IconData get _emptyIcon {

@@ -24,7 +24,7 @@ class QuickCategoriesGrid extends StatelessWidget {
     final mediaProvider = Provider.of<MediaProvider>(context, listen: false);
     final map = <String, Map<String, dynamic>>{
       'Images': {
-        'label': 'Images',
+        'label': MediaType.images.title,
         'icon': Icons.image_outlined,
         'color': isDark ? Colors.purpleAccent : Colors.purple,
         'count': '${mediaProvider.getCategoryItemCount("Images")}',
@@ -32,7 +32,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.images, onNavigateTab: onNavigateTab))),
       },
       'Videos': {
-        'label': 'Videos',
+        'label': MediaType.videos.title,
         'icon': Icons.movie_outlined,
         'color': isDark ? Colors.redAccent : const Color(0xFFD32F2F),
         'count': '${mediaProvider.getCategoryItemCount("Videos")}',
@@ -40,7 +40,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.videos, onNavigateTab: onNavigateTab))),
       },
       'Audio': {
-        'label': 'Audio',
+        'label': MediaType.audios.title,
         'icon': Icons.music_note,
         'color': isDark ? Colors.orangeAccent : const Color(0xFFE65100),
         'count': '${mediaProvider.getCategoryItemCount("Audio")}',
@@ -48,7 +48,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.audios, onNavigateTab: onNavigateTab))),
       },
       'Documents': {
-        'label': 'Documents',
+        'label': MediaType.documents.title,
         'icon': Icons.description_outlined,
         'color': isDark ? Colors.blueAccent : const Color(0xFF1976D2),
         'count': '${mediaProvider.getCategoryItemCount("Documents")}',
@@ -56,7 +56,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.documents, onNavigateTab: onNavigateTab))),
       },
       'Archives': {
-        'label': 'Archives',
+        'label': MediaType.archives.title,
         'icon': Icons.archive_outlined,
         'color': isDark ? Colors.tealAccent : const Color(0xFF00796B),
         'count': '${mediaProvider.getCategoryItemCount("Archives")}',
@@ -64,7 +64,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.archives, onNavigateTab: onNavigateTab))),
       },
       'Downloads': {
-        'label': 'Downloads',
+        'label': MediaType.downloads.title,
         'icon': Icons.file_download_outlined,
         'color': isDark ? Colors.greenAccent : const Color(0xFF2E7D32),
         'count': '${mediaProvider.getCategoryItemCount("Downloads")}',
@@ -72,7 +72,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.downloads, onNavigateTab: onNavigateTab))),
       },
       'APKs': {
-        'label': 'APKs',
+        'label': MediaType.apks.title,
         'icon': Icons.archive_outlined,
         'color': isDark ? Colors.amber : const Color(0xFFF57C00),
         'count': '${mediaProvider.getCategoryItemCount("APKs")}',
@@ -80,7 +80,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.apks, onNavigateTab: onNavigateTab))),
       },
       'Screenshots': {
-        'label': 'Screenshots',
+        'label': MediaType.screenshots.title,
         'icon': Icons.android,
         'color': isDark ? Colors.pinkAccent : const Color(0xFFC2185B),
         'count': '${mediaProvider.getCategoryItemCount("Screenshots")}',
@@ -88,7 +88,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaCategoryScreen(mediaType: MediaType.screenshots, onNavigateTab: onNavigateTab))),
       },
       'Apps': {
-        'label': 'Apps',
+        'label': AppManagerScreen.title,
         'icon': Icons.android,
         'color': isDark ? Colors.lightGreenAccent : const Color(0xFF4CAF50),
         'count': 'Manager',
@@ -96,7 +96,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AppManagerScreen())),
       },
       'Recycle Bin': {
-        'label': 'Recycle Bin',
+        'label': RecycleBinScreen.title,
         'icon': Icons.delete_outline,
         'color': isDark ? Colors.redAccent : const Color(0xFFC62828),
         'count': '${RecycleBinService.getTrashItems().length}',
@@ -104,7 +104,7 @@ class QuickCategoriesGrid extends StatelessWidget {
         'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecycleBinScreen())),
       },
       'Settings': {
-        'label': 'Settings',
+        'label': MoreSettingsScreen.title,
         'icon': Icons.settings_outlined,
         'color': isDark ? Colors.blueGrey.shade300 : Colors.blueGrey,
         'count': 'Configure',

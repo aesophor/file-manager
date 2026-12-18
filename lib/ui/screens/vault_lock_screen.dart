@@ -25,6 +25,8 @@ enum _Step {
 }
 
 class VaultLockScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Secure Vault';
   const VaultLockScreen({super.key});
 
   @override
@@ -284,7 +286,7 @@ class _VaultLockScreenState extends State<VaultLockScreen> with SingleTickerProv
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Secure Vault',
+                  VaultLockScreen.title,
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 0.5),
                 ),
                 const SizedBox(height: 8),

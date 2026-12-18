@@ -175,7 +175,7 @@ class _SwipableStorageOverviewState extends State<SwipableStorageOverview> {
                 // as "Local Storage"'s and the gap to the cards matches
                 IconButton(
                   icon: const Icon(Icons.add_link_rounded, size: 20),
-                  tooltip: 'Connect to Server',
+                  tooltip: NetworkConnectionWizardScreen.title,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(width: 44, height: 20),
                   style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
@@ -277,7 +277,7 @@ class _SwipableStorageOverviewState extends State<SwipableStorageOverview> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            conn.displayName,
+                            conn.shortName,
                             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.2),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

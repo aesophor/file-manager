@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 import '../widgets/context_menu.dart';
 
 class RecycleBinScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Recycle Bin';
   const RecycleBinScreen({super.key});
 
   @override
@@ -245,7 +247,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
                       });
                     },
                   )
-                : const Text('Recycle Bin'),
+                : const Text(RecycleBinScreen.title),
         leading: _isSelectionMode
             ? IconButton(
                 icon: const Icon(Icons.close_rounded),

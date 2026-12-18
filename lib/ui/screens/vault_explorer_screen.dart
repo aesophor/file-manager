@@ -15,6 +15,7 @@ import 'archive_viewer_screen.dart';
 import 'document_viewer_screen.dart';
 import '../widgets/dialog_header.dart';
 import 'database_reader_screen.dart';
+import 'vault_lock_screen.dart';
 import '../widgets/context_menu.dart';
 
 class VaultExplorerScreen extends StatefulWidget {
@@ -540,7 +541,7 @@ class _VaultExplorerScreenState extends State<VaultExplorerScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Secure Vault',
+                      VaultLockScreen.title,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,

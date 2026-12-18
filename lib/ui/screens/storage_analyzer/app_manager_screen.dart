@@ -10,6 +10,8 @@ import 'widgets/app_batch_action_bar.dart';
 import '../../widgets/context_menu.dart';
 
 class AppManagerScreen extends StatefulWidget {
+  /// Title of this screen, also the label of the drawer row and shortcut that open it
+  static const title = 'Apps';
   const AppManagerScreen({super.key});
 
   @override
@@ -168,7 +170,7 @@ class _AppManagerScreenState extends State<AppManagerScreen> with SingleTickerPr
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               )
             : Text(
-                'App Manager',
+                AppManagerScreen.title,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
         actions: [
