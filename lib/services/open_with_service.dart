@@ -9,6 +9,7 @@ import 'remote/on_phone_files.dart';
 import 'remote/remote_paths.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'save_copy_service.dart';
+import 'apk_installer_service.dart';
 import 'preferences_service.dart';
 
 /// "Open with": File Manager's own app chooser. Every app (and the built-in viewer)
@@ -41,15 +42,24 @@ class OpenWithService {
     // choice ("open as text"), when the editor is turned on
     final isText = provider.viewerKindFor(path) == 'text';
     final editorAvailable = provider.isBuiltInViewerEnabled('text') && !(builtInAvailable && isText);
+    // An install package (.apk, .xapk, …): "Install package" first; the
+    // built-in viewer shows what it contains
+    final isPackage = ApkInstallerService.isPackage(path);
 
     if (!ask && ext.isNotEmpty) {
       final saved = PreferencesService.getDefaultApp(ext);
       if (saved != null) {
         if (saved == 'builtin' && builtInAvailable) {
           final local = await file();
-          if (local != null && context.mounted) await provider.openFileNatively(context, local);
+          if (local != null && context.mounted) await provider.openFileNatively(context, local, viewContents: true);
           return;
         }
+        if (saved == 'install' && isPackage && await ApkInstallerService.installIsDefault(path)) {
+          final local = await file();
+          if (local != null && context.mounted) await provider.installPackage(context, local);
+          return;
+        }
+        if (!context.mounted) return;
         if (saved == 'editor' && editorAvailable) {
           await provider.openInTextEditor(context, path);
           return;
@@ -76,7 +86,9 @@ class OpenWithService {
     } catch (_) {}
 
     if (!context.mounted) return;
-    if (apps.isEmpty && !builtInAvailable && !editorAvailable) {
+    final installSelected = isPackage && await ApkInstallerService.installIsDefault(path);
+    if (!context.mounted) return;
+    if (apps.isEmpty && !builtInAvailable && !editorAvailable && !isPackage) {
       _snack(context, 'No app available to open this file');
       return;
     }
@@ -89,6 +101,8 @@ class OpenWithService {
       canRemember: ext.isNotEmpty,
       builtInLabel: isText ? 'Built-in Text Editor' : 'Built-in Viewer',
       includeEditor: editorAvailable,
+      includeInstall: isPackage,
+      installSelected: installSelected,
       onSaveAs: (ctx) async {
         final local = await file();
         if (local != null && ctx.mounted) await SaveCopyService.saveTo(ctx, [local]);
@@ -99,6 +113,7 @@ class OpenWithService {
 
     final app = choice.app;
     final isEditor = identical(app, OpenWithChooserSheet.editor);
+    final isInstall = identical(app, OpenWithChooserSheet.install);
     Future<void> remember() async {
       if (!choice.always) return;
       await PreferencesService.saveDefaultApp(
@@ -107,7 +122,9 @@ class OpenWithService {
             ? 'builtin'
             : isEditor
                 ? 'editor'
-                : '${app.packageName}|${app.activityName}|${app.label}',
+                : isInstall
+                    ? 'install'
+                    : '${app.packageName}|${app.activityName}|${app.label}',
       );
     }
     if (isEditor) {
@@ -120,8 +137,10 @@ class OpenWithService {
     if (local == null || !context.mounted) return;
     await remember();
     if (!context.mounted) return;
-    if (app == null) {
-      await provider.openFileNatively(context, local);
+    if (isInstall) {
+      await provider.installPackage(context, local);
+    } else if (app == null) {
+      await provider.openFileNatively(context, local, viewContents: true);
     } else if (!await _launch(local, app.packageName, app.activityName) && context.mounted) {
       _snack(context, 'Could not open with ${app.label}');
     }

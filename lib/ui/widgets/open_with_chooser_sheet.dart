@@ -12,7 +12,8 @@ class OpenWithApp {
 }
 
 /// [app] null means File Manager's built-in viewer;
-/// [OpenWithChooserSheet.editor] its built-in text editor.
+/// [OpenWithChooserSheet.editor] its built-in text editor;
+/// [OpenWithChooserSheet.install] installing the package.
 class OpenWithChoice {
   final OpenWithApp? app;
   final bool always;
@@ -33,12 +34,20 @@ class OpenWithChooserSheet extends StatefulWidget {
   /// Adds "Built-in Text Editor" (open the file as text in the editor)
   final bool includeEditor;
 
+  /// Adds "Install package" at the top (an install package: .apk, .xapk, …);
+  /// [installSelected]: selected from the start (it's the default)
+  final bool includeInstall;
+  final bool installSelected;
+
   /// ⋮ menu (top right): Save as / Info, run over the sheet (it stays open)
   final void Function(BuildContext context)? onSaveAs;
   final void Function(BuildContext context)? onInfo;
 
   /// The built-in editor's entry in [OpenWithChoice.app]
   static const editor = OpenWithApp('', 'editor', 'Built-in Text Editor');
+
+  /// "Install package"'s entry in [OpenWithChoice.app]
+  static const install = OpenWithApp('', 'install', 'Install package');
 
   const OpenWithChooserSheet({
     super.key,
@@ -48,6 +57,8 @@ class OpenWithChooserSheet extends StatefulWidget {
     required this.canRemember,
     this.builtInLabel = 'Built-in Viewer',
     this.includeEditor = false,
+    this.includeInstall = false,
+    this.installSelected = false,
     this.onSaveAs,
     this.onInfo,
   });
@@ -60,6 +71,8 @@ class OpenWithChooserSheet extends StatefulWidget {
     required bool canRemember,
     String builtInLabel = 'Built-in Viewer',
     bool includeEditor = false,
+    bool includeInstall = false,
+    bool installSelected = false,
     void Function(BuildContext context)? onSaveAs,
     void Function(BuildContext context)? onInfo,
   }) {
@@ -75,6 +88,8 @@ class OpenWithChooserSheet extends StatefulWidget {
         canRemember: canRemember,
         builtInLabel: builtInLabel,
         includeEditor: includeEditor,
+        includeInstall: includeInstall,
+        installSelected: installSelected,
         onSaveAs: onSaveAs,
         onInfo: onInfo,
       ),
@@ -86,11 +101,13 @@ class OpenWithChooserSheet extends StatefulWidget {
 }
 
 class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
-  // Index into the combined list (built-in first when included); -1 = nothing selected
-  int _selected = -1;
+  // Index into the combined list (Install package, then built-in, first when
+  // included); -1 = nothing selected
+  late int _selected = widget.includeInstall && widget.installSelected ? 0 : -1;
   static final Map<String, Future<Uint8List?>> _iconCache = {};
 
   List<OpenWithApp?> get _entries => [
+        if (widget.includeInstall) OpenWithChooserSheet.install,
         if (widget.includeBuiltIn) null,
         if (widget.includeEditor) OpenWithChooserSheet.editor,
         ...widget.apps,
@@ -181,7 +198,7 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
                     selectedTileColor: theme.colorScheme.primary.withOpacity(0.12),
                     leading: SizedBox(width: 36, height: 36, child: _icon(theme, app)),
                     title: Text(app == null ? widget.builtInLabel : app.label, style: const TextStyle(fontSize: 15)),
-                    subtitle: app == null || identical(app, OpenWithChooserSheet.editor) ? const Text('File Manager') : null,
+                    subtitle: app == null || app.packageName.isEmpty ? const Text('File Manager') : null,
                     onTap: () {
                       if (selected) {
                         _finish(false);
@@ -221,10 +238,19 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
 
   Widget _icon(ThemeData theme, OpenWithApp? app) {
     final isEditor = identical(app, OpenWithChooserSheet.editor) || (app == null && widget.builtInLabel == 'Built-in Text Editor');
-    if (app == null || isEditor) {
+    final isInstall = identical(app, OpenWithChooserSheet.install);
+    if (app == null || isEditor || isInstall) {
       return CircleAvatar(
         backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
-        child: Icon(isEditor ? Icons.edit_note : Icons.visibility_outlined, color: theme.colorScheme.primary, size: 20),
+        child: Icon(
+          isInstall
+              ? Icons.install_mobile
+              : isEditor
+                  ? Icons.edit_note
+                  : Icons.visibility_outlined,
+          color: theme.colorScheme.primary,
+          size: 20,
+        ),
       );
     }
     final future = _iconCache.putIfAbsent(app.packageName, () => AppManagerService.getAppIcon(app.packageName));

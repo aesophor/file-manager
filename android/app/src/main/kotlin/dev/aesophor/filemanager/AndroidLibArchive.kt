@@ -29,6 +29,12 @@ class AndroidLibArchive : LibArchiveApi {
             // out as garbage
             Archive.readSupportFormatTar(a)
             Archive.readSupportFilterZstd(a)
+            // Install packages (.apk, .xapk, …), shown in the archive
+            // viewer. Only for them: a .rar whose last file is a zip could
+            // otherwise be read as that zip
+            if (volumes.first().extension.lowercase() in PACKAGE_EXTENSIONS) {
+                Archive.readSupportFormatZipSeekable(a)
+            }
             Archive.readOpenFileNames(a, volumes.map { it.path.toByteArray() }.toTypedArray(), 64 * 1024)
             return a
         } catch (e: Exception) {
@@ -228,3 +234,6 @@ class AndroidLibArchive : LibArchiveApi {
         writes[archive]?.discard = true
     }
 }
+
+/** Install packages: zip files (see ApkInstallerService.isPackage in Dart). */
+private val PACKAGE_EXTENSIONS = setOf("apk", "xapk", "apks", "apkm", "aab")

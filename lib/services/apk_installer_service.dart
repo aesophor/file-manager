@@ -15,6 +15,16 @@ class ApkInstallerService {
     return apkExtensions.contains(ext);
   }
 
+  /// An install package (an Android one, [isApk]). All are zip files: the
+  /// built-in viewer shows what they contain.
+  static bool isPackage(String path) => isApk(path);
+
+  /// Whether "Install package" is what opening [path] does by default.
+  static Future<bool> installIsDefault(String path) async => isApk(path);
+
+  /// Installs package [path] ([isPackage]).
+  static Future<void> install(BuildContext context, String path) => installApk(context, path);
+
   /// Bundles extracted for installation (cache/apk_bundles) older than an
   /// hour: the installer has read them by then. Run at start and before each
   /// new bundle.

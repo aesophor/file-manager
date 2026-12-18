@@ -35,6 +35,15 @@ class PreferencesService {
     _prefs = await SharedPreferences.getInstance();
     // The Google Drive (Experimental) toggle is gone; drop its stored value
     await _prefs?.remove('experimental_google_drive');
+    // Open with's "Built-in Viewer" for an Android package installed it; it
+    // now shows the package's contents and "Install package" installs: an
+    // Always choice made before keeps installing
+    if (_prefs?.getBool('default_app_install_migrated') != true) {
+      for (final ext in const ['apk', 'xapk', 'apks', 'apkm', 'aab']) {
+        if (getDefaultApp(ext) == 'builtin') await saveDefaultApp(ext, 'install');
+      }
+      await _prefs?.setBool('default_app_install_migrated', true);
+    }
   }
 
   // --- Theme Mode ---

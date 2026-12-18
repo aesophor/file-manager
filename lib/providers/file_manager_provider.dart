@@ -3546,7 +3546,7 @@ class FileManagerProvider extends ChangeNotifier {
     if (_isOpenableAsText(path)) return true;
     if (const ['.db', '.sqlite', '.sqlite3', '.db3'].contains(ext)) return true;
     if (docExts.contains(ext)) return true;
-    if (ApkInstallerService.isApk(path)) return true;
+    if (ApkInstallerService.isPackage(path)) return true;
     // Unrecognized types (e.g. .jar, .iso) have no built-in viewer; they go to "Open with"
     return false;
   }
@@ -3603,7 +3603,22 @@ class FileManagerProvider extends ChangeNotifier {
   List<String>? _nextImageSiblings;
   void setNextImageSiblings(List<String>? paths) => _nextImageSiblings = paths;
 
-  Future<void> openFileNatively(BuildContext context, String path) async {
+  /// Installs package [path] ([ApkInstallerService.install]). An Android
+  /// package in a folder on this phone (Termux) is installed from a temporary
+  /// copy, like the viewers read it.
+  Future<void> installPackage(BuildContext context, String path) async {
+    if (OnPhoneFiles.handles(path) && ApkInstallerService.isApk(path)) {
+      final local = await localPathFor(context, path);
+      if (local == null || !context.mounted) return;
+      path = local;
+    }
+    await ApkInstallerService.install(context, path);
+  }
+
+  /// [viewContents]: an install package ([ApkInstallerService.isPackage]) is
+  /// shown in the archive viewer ("Built-in Viewer"); else it is installed
+  /// when that is its default ([ApkInstallerService.installIsDefault]).
+  Future<void> openFileNatively(BuildContext context, String path, {bool viewContents = false}) async {
     // A folder on this phone (Termux): the image viewer and text editor read
     // it in place, other apps get it directly. The archive, document,
     // database viewers and the APK installer need a file of their own: a
@@ -3611,10 +3626,13 @@ class FileManagerProvider extends ChangeNotifier {
     if (OnPhoneFiles.handles(path) && !shouldOpenExternally(path)) {
       final ext = p.extension(path).toLowerCase();
       const ownFile = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.epub', '.odt', '.db', '.sqlite', '.sqlite3', '.db3'];
-      if (FileUtils.isArchive(path) || ownFile.contains(ext) || ApkInstallerService.isApk(path)) {
+      if (FileUtils.isArchive(path) ||
+          ownFile.contains(ext) ||
+          ApkInstallerService.isApk(path) ||
+          (viewContents && ApkInstallerService.isPackage(path))) {
         final local = await localPathFor(context, path);
         if (local == null || !context.mounted) return;
-        await openFileNatively(context, local);
+        await openFileNatively(context, local, viewContents: viewContents);
         return;
       }
     }
@@ -3626,7 +3644,12 @@ class FileManagerProvider extends ChangeNotifier {
     final ext = p.extension(path).toLowerCase();
     const docExts = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.epub', '.odt'];
 
-    if (FileUtils.isArchive(path)) {
+    if (ApkInstallerService.isPackage(path) && !viewContents) {
+      await installPackage(context, path);
+      return;
+    }
+    if (!context.mounted) return;
+    if (FileUtils.isArchive(path) || ApkInstallerService.isPackage(path)) {
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -3658,8 +3681,6 @@ class FileManagerProvider extends ChangeNotifier {
       Navigator.push(context, MaterialPageRoute(builder: (_) => DatabaseReaderScreen(filePath: path)));
     } else if (docExts.contains(ext)) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => DocumentViewerScreen(filePath: path)));
-    } else if (ApkInstallerService.isApk(path)) {
-      await ApkInstallerService.installApk(context, path);
     } else {
       // A J2ME game: J2ME Manager's install / update popup, like an APK
       if (ext == '.jar' && await OpenWithService.installJar(path)) return;
