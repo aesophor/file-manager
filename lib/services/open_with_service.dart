@@ -79,10 +79,11 @@ class OpenWithService {
     List<OpenWithApp> apps = const [];
     try {
       final res = await _channel.invokeMethod<List<dynamic>>(
-          'queryViewers', {'path': path, 'mime': network ? null : _mimeOverride(path), 'packagesOnly': isPackage});
+          'queryViewers', {'path': path, 'mime': network ? null : _mimeOverride(path)});
       apps = (res ?? [])
           .map((e) => Map<String, String>.from(e as Map))
-          .map((m) => OpenWithApp(m['packageName']!, m['activityName']!, m['label'] ?? m['packageName']!))
+          .map((m) => OpenWithApp(m['packageName']!, m['activityName']!, m['label'] ?? m['packageName']!,
+              anyFile: m['anyFile'] == 'true'))
           .toList();
     } catch (_) {}
 

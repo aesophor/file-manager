@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../services/app_manager_service.dart';
+import '../../services/preferences_service.dart';
 import 'context_menu.dart';
 import 'file_manager_icon.dart';
 
@@ -8,7 +9,11 @@ class OpenWithApp {
   final String packageName;
   final String activityName;
   final String label;
-  const OpenWithApp(this.packageName, this.activityName, this.label);
+
+  /// Takes any file (*/*, application/*, …) rather than declaring this
+  /// file's type: listed only with "Show all apps"
+  final bool anyFile;
+  const OpenWithApp(this.packageName, this.activityName, this.label, {this.anyFile = false});
 }
 
 /// [app] null means File Manager's built-in viewer;
@@ -42,7 +47,8 @@ class OpenWithChooserSheet extends StatefulWidget {
   /// The app that installs it, under "Install package" (a .jar: J2ME Manager)
   final String installBy;
 
-  /// ⋮ menu (top right): Save as / Info, run over the sheet (it stays open)
+  /// ⋮ menu (top right): Show all apps, Save as / Info, run over the sheet
+  /// (it stays open)
   final void Function(BuildContext context)? onSaveAs;
   final void Function(BuildContext context)? onInfo;
 
@@ -112,12 +118,41 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
   late int _selected = widget.includeInstall && widget.installSelected ? 0 : -1;
   static final Map<String, Future<Uint8List?>> _iconCache = {};
 
+  // Apps that take any file are hidden unless "Show all apps" is checked (or
+  // nothing else would be listed)
+  late final bool _forceAll =
+      !widget.includeInstall && !widget.includeBuiltIn && !widget.includeEditor && widget.apps.every((a) => a.anyFile);
+  late bool _showAll = PreferencesService.getOpenWithShowAllApps() || _forceAll;
+
+  // The ⋮ entry only where it changes the list
+  bool get _canToggle => !_forceAll && widget.apps.any((a) => a.anyFile);
+
   List<OpenWithApp?> get _entries => [
         if (widget.includeInstall) OpenWithChooserSheet.install,
         if (widget.includeBuiltIn) null,
         if (widget.includeEditor) OpenWithChooserSheet.editor,
-        ...widget.apps,
+        ...widget.apps.where((a) => !a.anyFile),
+        // "Show all apps": the apps that take any file, last, under "Other apps"
+        if (_showAll) ...widget.apps.where((a) => a.anyFile),
       ];
+
+  /// Where "Other apps" goes in the list (before the first app that takes any
+  /// file, when there is a row above it), or -1
+  int _otherAppsAt(List<OpenWithApp?> entries) {
+    final i = entries.indexWhere((e) => e != null && e.anyFile);
+    return i > 0 ? i : -1;
+  }
+
+  void _toggleShowAll() {
+    final before = _entries;
+    final selected = _selected < 0 ? null : before[_selected];
+    setState(() {
+      _showAll = !_showAll;
+      // Keep the selected row selected (-1 if it's now hidden)
+      _selected = _selected < 0 ? -1 : _entries.indexWhere((e) => identical(e, selected));
+    });
+    PreferencesService.setOpenWithShowAllApps(_showAll);
+  }
 
   void _finish(bool always) {
     if (_selected < 0) return;
@@ -128,6 +163,7 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final entries = _entries;
+    final otherAppsAt = _otherAppsAt(entries);
     final maxListHeight = MediaQuery.of(context).size.height * 0.55;
 
     return SafeArea(
@@ -171,17 +207,19 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
                   ),
                 ),
                 // Same menu style as the folder view's file ⋮
-                if (widget.onSaveAs != null || widget.onInfo != null)
+                if (_canToggle || widget.onSaveAs != null || widget.onInfo != null)
                   PopupMenuButton<String>(
                     icon: const FileManagerIcon(Icons.more_vert, size: 22),
                     shape: ContextMenu.shape,
                     position: ContextMenu.position,
                     elevation: ContextMenu.elevation,
                     onSelected: (action) {
+                      if (action == 'show_all') _toggleShowAll();
                       if (action == 'save_as') widget.onSaveAs?.call(context);
                       if (action == 'info') widget.onInfo?.call(context);
                     },
                     itemBuilder: (_) => [
+                      if (_canToggle) ContextMenu.item('show_all', _showAll ? Icons.check_box_outlined : Icons.check_box_outline_blank, 'Show all apps'),
                       if (widget.onSaveAs != null) ContextMenu.item('save_as', Icons.save_as_outlined, 'Save as'),
                       if (widget.onInfo != null) ContextMenu.item('info', Icons.info_outline, 'Info'),
                     ],
@@ -193,8 +231,18 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
               constraints: BoxConstraints(maxHeight: maxListHeight),
               child: ListView.builder(
                 shrinkWrap: true,
-                itemCount: entries.length,
-                itemBuilder: (_, i) {
+                itemCount: entries.length + (otherAppsAt < 0 ? 0 : 1),
+                itemBuilder: (_, row) {
+                  if (row == otherAppsAt) {
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Text(
+                        'Other apps',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface.withOpacity(0.5)),
+                      ),
+                    );
+                  }
+                  final i = otherAppsAt >= 0 && row > otherAppsAt ? row - 1 : row;
                   final app = entries[i];
                   final selected = i == _selected;
                   return ListTile(

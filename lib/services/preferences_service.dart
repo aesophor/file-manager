@@ -126,6 +126,14 @@ class PreferencesService {
     await _prefs?.setStringList('home_collapsed_sections', ids);
   }
 
+  /// Open with: also list apps that take any file (Chrome, Calendar, …),
+  /// not only those that declare the file's type
+  static bool getOpenWithShowAllApps() => _prefs?.getBool('open_with_show_all_apps') ?? false;
+
+  static Future<void> setOpenWithShowAllApps(bool val) async {
+    await _prefs?.setBool('open_with_show_all_apps', val);
+  }
+
   static bool getShowScrollbar() => _prefs?.getBool('show_scrollbar') ?? true;
 
   static Future<void> saveShowScrollbar(bool val) async {
