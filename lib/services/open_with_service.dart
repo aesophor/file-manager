@@ -88,6 +88,8 @@ class OpenWithService {
 
     if (!context.mounted) return;
     final installSelected = isPackage && await ApkInstallerService.installIsDefault(path);
+    // The app that installs it: J2ME Manager for a .jar
+    final installBy = ext != 'jar' ? 'File Manager' : await j2meManagerLabel() ?? 'J2ME Manager not installed';
     if (!context.mounted) return;
     if (apps.isEmpty && !builtInAvailable && !editorAvailable && !isPackage) {
       _snack(context, 'No app available to open this file');
@@ -104,6 +106,7 @@ class OpenWithService {
       includeEditor: editorAvailable,
       includeInstall: isPackage,
       installSelected: installSelected,
+      installBy: installBy,
       onSaveAs: (ctx) async {
         final local = await file();
         if (local != null && ctx.mounted) await SaveCopyService.saveTo(ctx, [local]);
@@ -243,6 +246,17 @@ class OpenWithService {
       return await _launch(path, c['packageName']!, c['activityName']!);
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Name of the installed J2ME Manager (J2ME), or null without one
+  static Future<String?> j2meManagerLabel() async {
+    final pkg = await j2meManagerPackage();
+    if (pkg == null) return null;
+    try {
+      return await _channel.invokeMethod<String>('appLabel', {'packageName': pkg});
+    } catch (_) {
+      return null;
     }
   }
 

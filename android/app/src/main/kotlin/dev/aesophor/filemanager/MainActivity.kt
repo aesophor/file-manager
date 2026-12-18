@@ -706,6 +706,14 @@ class MainActivity : FlutterFragmentActivity() {
                     val c = systemInstaller()
                     result.success(c?.split("/")?.let { mapOf("packageName" to it[0], "activityName" to it[1]) })
                 }
+                "appLabel" -> {
+                    val pkg = call.argument<String>("packageName") ?: ""
+                    result.success(try {
+                        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+                    } catch (e: PackageManager.NameNotFoundException) {
+                        null
+                    })
+                }
                 "hasActivity" -> {
                     val pkg = call.argument<String>("packageName") ?: ""
                     val cls = call.argument<String>("activityName") ?: ""

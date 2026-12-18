@@ -39,6 +39,9 @@ class OpenWithChooserSheet extends StatefulWidget {
   final bool includeInstall;
   final bool installSelected;
 
+  /// The app that installs it, under "Install package" (a .jar: J2ME Manager)
+  final String installBy;
+
   /// ⋮ menu (top right): Save as / Info, run over the sheet (it stays open)
   final void Function(BuildContext context)? onSaveAs;
   final void Function(BuildContext context)? onInfo;
@@ -59,6 +62,7 @@ class OpenWithChooserSheet extends StatefulWidget {
     this.includeEditor = false,
     this.includeInstall = false,
     this.installSelected = false,
+    this.installBy = 'File Manager',
     this.onSaveAs,
     this.onInfo,
   });
@@ -73,6 +77,7 @@ class OpenWithChooserSheet extends StatefulWidget {
     bool includeEditor = false,
     bool includeInstall = false,
     bool installSelected = false,
+    String installBy = 'File Manager',
     void Function(BuildContext context)? onSaveAs,
     void Function(BuildContext context)? onInfo,
   }) {
@@ -90,6 +95,7 @@ class OpenWithChooserSheet extends StatefulWidget {
         includeEditor: includeEditor,
         includeInstall: includeInstall,
         installSelected: installSelected,
+        installBy: installBy,
         onSaveAs: onSaveAs,
         onInfo: onInfo,
       ),
@@ -198,7 +204,11 @@ class _OpenWithChooserSheetState extends State<OpenWithChooserSheet> {
                     selectedTileColor: theme.colorScheme.primary.withOpacity(0.12),
                     leading: SizedBox(width: 36, height: 36, child: _icon(theme, app)),
                     title: Text(app == null ? widget.builtInLabel : app.label, style: const TextStyle(fontSize: 15)),
-                    subtitle: app == null || app.packageName.isEmpty ? const Text('File Manager') : null,
+                    subtitle: identical(app, OpenWithChooserSheet.install)
+                        ? Text(widget.installBy)
+                        : app == null || app.packageName.isEmpty
+                            ? const Text('File Manager')
+                            : null,
                     onTap: () {
                       if (selected) {
                         _finish(false);
