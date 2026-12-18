@@ -636,14 +636,28 @@ class MainActivity : FlutterFragmentActivity() {
                     val mime = call.argument<String>("mime") ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(
                         File(path).extension.lowercase()
                     ) ?: "*/*"
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(Uri.parse("content://dev.aesophor.filemanager/probe"), mime)
+                    fun query(type: String) = packageManager.queryIntentActivities(
+                        Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://dev.aesophor.filemanager/probe"), type),
+                        PackageManager.MATCH_DEFAULT_ONLY
+                    )
+                    // An install package (.apk, .jar, …): only apps that declare its
+                    // type. A type nobody declares finds the apps that take any file
+                    // (*/*, application/*), and those are left out. A package type
+                    // Android doesn't know (.xapk, .apks, …) has no app that declares it.
+                    val strict = call.argument<Boolean>("packagesOnly") == true
+                    if (strict && mime == "*/*") {
+                        result.success(emptyList<Map<String, String>>())
+                        return@setMethodCallHandler
                     }
+                    val anyFile = if (!strict) emptySet() else
+                        query("application/x-dev-aesophor-filemanager-probe")
+                            .map { it.activityInfo.packageName + "/" + it.activityInfo.name }.toSet()
                     // One row per app: some apps register several activities with the
                     // same name (e.g. Calendar x3); keep the first of each package+label.
                     val seen = HashSet<String>()
-                    val out = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                    val out = query(mime)
                         .filter { it.activityInfo.packageName != packageName }
+                        .filter { (it.activityInfo.packageName + "/" + it.activityInfo.name) !in anyFile }
                         .filter { seen.add(it.activityInfo.packageName + "|" + it.loadLabel(packageManager)) }
                         .map {
                             mapOf(
