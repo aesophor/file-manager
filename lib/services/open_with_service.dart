@@ -234,6 +234,18 @@ class OpenWithService {
     }
   }
 
+  /// An APK: Android's package installer asks to install it (opened in it
+  /// directly, not through Android's chooser). False: no installer found.
+  static Future<bool> installApk(String path) async {
+    try {
+      final c = await _channel.invokeMapMethod<String, String>('systemInstaller');
+      if (c == null) return false;
+      return await _launch(path, c['packageName']!, c['activityName']!);
+    } catch (_) {
+      return false;
+    }
+  }
+
   // J2ME (renamed from J2ME Manager), then the older builds' names
   static const _j2mePackages = ['dev.aesophor.j2me', 'ru.playsoftware.j2meloader', 'ru.playsoftware.j2meloader.debug'];
   static const _j2meInstaller = 'ru.woesss.j2me.installer.InstallActivity';

@@ -37,7 +37,28 @@ import android.app.AppOpsManager
 import android.os.storage.StorageManager
 import android.os.Process
 
+private const val APK_MIME = "application/vnd.android.package-archive"
+
 class MainActivity : FlutterFragmentActivity() {
+    /** Android's package installer ("package/activity"): the system app that
+     *  declares the APK type itself (not one that takes any file). */
+    private fun systemInstaller(): String? {
+        fun query(type: String) = packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://dev.aesophor.filemanager/probe"), type),
+            PackageManager.MATCH_DEFAULT_ONLY or PackageManager.MATCH_SYSTEM_ONLY
+        ).map { it.activityInfo.packageName + "/" + it.activityInfo.name }
+        val anyFile = query("application/x-dev-aesophor-filemanager-probe").toSet()
+        val candidates = query(APK_MIME).filter { it !in anyFile }
+        // Another preinstalled app may declare the APK type too (a vendor app
+        // store): prefer the one Android installs packages with
+        @Suppress("DEPRECATION")
+        val installerPkg = packageManager.resolveActivity(
+            Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(Uri.parse("content://dev.aesophor.filemanager/probe"), APK_MIME),
+            PackageManager.MATCH_SYSTEM_ONLY
+        )?.activityInfo?.packageName
+        return candidates.firstOrNull { it.substringBefore("/") == installerPkg } ?: candidates.firstOrNull()
+    }
+
     /** Thrown when a SAF storage can't move documents (cloud apps): Dart then copies and deletes. */
     private class SafMoveUnsupported(message: String) : Exception(message)
 
@@ -623,6 +644,12 @@ class MainActivity : FlutterFragmentActivity() {
                             androidx.core.content.FileProvider.getUriForFile(this, "$packageName.cachefiles", cacheCopy)
                         } catch (_: Exception) { null }
                         launch(uri, true)
+                    } else if (cacheCopy.path.startsWith(File(cacheDir, "apk_bundles").canonicalPath + File.separator)) {
+                        // An APK extracted from a bundle (.xapk) for installation
+                        val uri = try {
+                            androidx.core.content.FileProvider.getUriForFile(this, "$packageName.cachefiles", cacheCopy)
+                        } catch (_: Exception) { null }
+                        launch(uri, false)
                     } else {
                         android.media.MediaScannerConnection.scanFile(this, arrayOf(path), arrayOf(mime)) { _, uri ->
                             runOnUiThread { launch(uri, false) }
@@ -652,12 +679,16 @@ class MainActivity : FlutterFragmentActivity() {
                     val anyFile = if (!strict) emptySet() else
                         query("application/x-dev-aesophor-filemanager-probe")
                             .map { it.activityInfo.packageName + "/" + it.activityInfo.name }.toSet()
+                    // Android's package installer is left out too: "Install package"
+                    // (File Manager) hands the APK to it
+                    val systemInstaller = if (strict && mime == APK_MIME) systemInstaller() else null
                     // One row per app: some apps register several activities with the
                     // same name (e.g. Calendar x3); keep the first of each package+label.
                     val seen = HashSet<String>()
                     val out = query(mime)
                         .filter { it.activityInfo.packageName != packageName }
                         .filter { (it.activityInfo.packageName + "/" + it.activityInfo.name) !in anyFile }
+                        .filter { systemInstaller == null || it.activityInfo.packageName + "/" + it.activityInfo.name != systemInstaller }
                         .filter { seen.add(it.activityInfo.packageName + "|" + it.loadLabel(packageManager)) }
                         .map {
                             mapOf(
@@ -668,6 +699,12 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         .sortedBy { it["label"]?.lowercase() }
                     result.success(out)
+                }
+                "systemInstaller" -> {
+                    // "Install package" opens an APK in it directly, not through
+                    // Android's chooser (which may offer other apps)
+                    val c = systemInstaller()
+                    result.success(c?.split("/")?.let { mapOf("packageName" to it[0], "activityName" to it[1]) })
                 }
                 "hasActivity" -> {
                     val pkg = call.argument<String>("packageName") ?: ""

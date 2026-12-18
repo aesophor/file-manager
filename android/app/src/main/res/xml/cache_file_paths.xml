@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Only the network file cache, not the rest of the app's cache -->
+    <!-- Only the network file cache and APKs extracted for installation,
+         not the rest of the app's cache -->
     <cache-path name="remote" path="remote_cache/" />
+    <cache-path name="bundles" path="apk_bundles/" />
 </paths>

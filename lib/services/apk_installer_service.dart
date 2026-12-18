@@ -76,7 +76,7 @@ class ApkInstallerService {
     final ext = p.extension(path).toLowerCase();
 
     if (ext == '.apk') {
-      await OpenFilex.open(path);
+      if (!await OpenWithService.installApk(path)) await OpenFilex.open(path);
       return;
     }
 
@@ -148,7 +148,7 @@ class ApkInstallerService {
       if (allApks.length == 1) {
         keep = true;
         _deleteWhenBack(extractDir);
-        await OpenFilex.open(allApks.first.path);
+        if (!await OpenWithService.installApk(allApks.first.path)) await OpenFilex.open(allApks.first.path);
       } else {
         // Multiple APK splits found! Install them together using our split
         // installer (it copies them into the install session before returning)
