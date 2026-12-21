@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'heic_thumbnail.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_avif/flutter_avif.dart';
@@ -436,6 +437,9 @@ class _MediaThumbnailState extends State<_MediaThumbnail> {
           cacheWidth: 160,
           errorBuilder: (context, error, stackTrace) => Icon(FileUtils.getAdaptiveIcon(Icons.image_outlined), color: widget.iconColor, size: 28 * widget.iconScale),
         );
+      }
+      if (HeicThumbnail.handles(widget.file.path)) {
+        return HeicThumbnail(path: widget.file.path, size: 160, fallback: Icon(FileUtils.getAdaptiveIcon(Icons.image_outlined), color: widget.iconColor, size: 28 * widget.iconScale));
       }
       return Image.file(
         File(widget.file.path),

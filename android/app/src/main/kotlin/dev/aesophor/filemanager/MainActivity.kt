@@ -74,6 +74,8 @@ class MainActivity : FlutterFragmentActivity() {
     private val CHANNEL = "dev.aesophor.filemanager/root_shizuku"
     private val SHIZUKU_REQUEST_CODE = 10001
     private val executor = Executors.newCachedThreadPool()
+    // HEIC thumbnails: a few at a time, so a grid of photos doesn't start dozens of decodes
+    private val thumbExecutor = Executors.newFixedThreadPool(3)
     private var pendingPermissionResult: MethodChannel.Result? = null
     private var safPermissionResult: MethodChannel.Result? = null
     private val SAF_REQUEST_CODE = 10002
@@ -359,6 +361,29 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(listStorageVolumes())
                         } catch (e: Exception) {
                             result.error("STORAGE_ERROR", e.message, null)
+                        }
+                    }
+                    "imageThumbnail" -> {
+                        // Flutter decodes HEIF through Android on the main thread, which froze
+                        // the app; this decodes off it and hands back a small JPEG
+                        val path = call.argument<String>("path")
+                        val size = call.argument<Int>("size") ?: 256
+                        if (path == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                            result.success(null)
+                        } else thumbExecutor.execute {
+                            val bytes = try {
+                                val bmp = android.media.ThumbnailUtils.createImageThumbnail(
+                                    File(path), android.util.Size(size, size), null,
+                                )
+                                ByteArrayOutputStream().use { out ->
+                                    bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                                    bmp.recycle()
+                                    out.toByteArray()
+                                }
+                            } catch (e: Exception) {
+                                null
+                            }
+                            runOnUiThread { result.success(bytes) }
                         }
                     }
                     "scanMedia" -> {

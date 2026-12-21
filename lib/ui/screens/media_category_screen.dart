@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as path_helper;
 import 'package:flutter/material.dart';
 import '../widgets/info_row.dart';
+import '../widgets/heic_thumbnail.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -1137,16 +1138,25 @@ class _MediaCategoryScreenState extends State<MediaCategoryScreen>
             onLongPress: () => _toggleSelection(path, null),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: Colors.grey.withOpacity(0.1),
-                  child: const Center(child: Icon(Icons.image_outlined, size: 24, color: Colors.grey)),
-                ),
-              ),
+              child: HeicThumbnail.handles(path)
+                  ? HeicThumbnail(
+                      path: path,
+                      size: 256,
+                      fallback: Container(
+                        color: Colors.grey.withOpacity(0.1),
+                        child: const Center(child: Icon(Icons.image_outlined, size: 24, color: Colors.grey)),
+                      ),
+                    )
+                  : Image.file(
+                      File(path),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: Colors.grey.withOpacity(0.1),
+                        child: const Center(child: Icon(Icons.image_outlined, size: 24, color: Colors.grey)),
+                      ),
+                    ),
             ),
           ),
         if (showDate)

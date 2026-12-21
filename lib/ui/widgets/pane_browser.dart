@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'heic_thumbnail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
@@ -1058,6 +1059,9 @@ class _CompactMediaThumbnailState extends State<_CompactMediaThumbnail> {
           cacheWidth: 80,
           errorBuilder: (context, error, stackTrace) => Icon(Icons.image_outlined, color: widget.iconColor, size: 18),
         );
+      }
+      if (HeicThumbnail.handles(widget.file.path)) {
+        return HeicThumbnail(path: widget.file.path, size: 80, fallback: Icon(Icons.image_outlined, color: widget.iconColor, size: 18));
       }
       return Image.file(
         File(widget.file.path),
