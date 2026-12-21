@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as p;
 
+import 'media_scan.dart';
+
 class VaultFileRecord {
   final String id;
   final String originalName;
@@ -564,6 +566,7 @@ class VaultService {
       await File(staging).rename(restoredPath);
     }
 
+    MediaScan.queue(restoredPath);
     await scrambled.delete();
     final records = await loadRecords(vault);
     records.removeWhere((e) => e.id == record.id);

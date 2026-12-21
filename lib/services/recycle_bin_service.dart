@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as p;
+import 'media_scan.dart';
 import 'root_shizuku_service.dart';
 
 class RecycleBinItem {
@@ -172,6 +173,7 @@ class RecycleBinService {
         } else {
           await File(trashPath).rename(destPath);
         }
+        MediaScan.queue(destPath);
       } catch (e) {
         // Fallback: Copy and Delete
         if (item.isDirectory) {

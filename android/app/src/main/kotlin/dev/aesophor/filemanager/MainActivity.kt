@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInstaller
 import android.content.Intent
 import android.os.Build
+import android.media.MediaScannerConnection
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
@@ -359,6 +360,28 @@ class MainActivity : FlutterFragmentActivity() {
                         } catch (e: Exception) {
                             result.error("STORAGE_ERROR", e.message, null)
                         }
+                    }
+                    "scanMedia" -> {
+                        // Files that got their final name through a rename from a hidden name:
+                        // MediaStore keeps an entry galleries don't see until it's rescanned
+                        val paths = (call.argument<List<String>>("paths") ?: emptyList())
+                            .filter { it.startsWith("/storage/") || it.startsWith("/sdcard/") }
+                        val appContext = applicationContext
+                        if (paths.isNotEmpty()) Thread {
+                            try {
+                                val files = paths.flatMap { path ->
+                                    val f = File(path)
+                                    if (f.isDirectory) f.walkTopDown().filter { it.isFile }.map { it.path }.toList()
+                                    else listOf(path)
+                                }
+                                if (files.isNotEmpty()) {
+                                    MediaScannerConnection.scanFile(appContext, files.toTypedArray(), null, null)
+                                }
+                            } catch (e: Exception) {
+                                android.util.Log.w("FileManager", "Media scan failed", e)
+                            }
+                        }.start()
+                        result.success(null)
                     }
                     else -> result.notImplemented()
                 }

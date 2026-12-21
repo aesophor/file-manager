@@ -44,6 +44,7 @@ import 'media_provider.dart';
 import '../services/operations_tracker.dart';
 import '../services/progress_notifications.dart';
 import '../services/open_with_service.dart';
+import '../services/media_scan.dart';
 
 enum FileSortType {
   nameAsc,
@@ -3124,6 +3125,7 @@ class FileManagerProvider extends ChangeNotifier {
     }
     try {
       await part.rename(destination.path);
+      MediaScan.queue(destination.path);
     } catch (_) {
       // (e.g. a folder of that name: the whole copy is in the part)
       try {
@@ -3265,6 +3267,7 @@ class FileManagerProvider extends ChangeNotifier {
           final temp = await entity.rename(_partFile(oldPath).path);
           try {
             await temp.rename(newPath);
+            MediaScan.queue(newPath);
           } catch (_) {
             await temp.rename(oldPath); // (a part name: swept later otherwise)
             rethrow;
@@ -6640,6 +6643,7 @@ class FileManagerProvider extends ChangeNotifier {
             } else {
               // (One rename: replaces the old file at once; nothing lost midway)
               await File(job.dest).rename(replaced);
+              MediaScan.queue(replaced);
             }
             job.dest = replaced;
           }
@@ -7053,6 +7057,7 @@ class FileManagerProvider extends ChangeNotifier {
       }
       try {
         await part.rename(dest);
+        MediaScan.queue(dest);
       } catch (_) {
         try {
           await part.delete();
@@ -7229,6 +7234,7 @@ class FileManagerProvider extends ChangeNotifier {
         await part.setLastModified(await src.lastModified());
       } catch (_) {}
       await part.rename(dest);
+      MediaScan.queue(dest);
     } catch (_) {
       try {
         await part.delete();
